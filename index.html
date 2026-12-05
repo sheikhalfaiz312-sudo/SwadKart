@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwadKart - खाना ऑर्डर करें</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #f4f6f8; padding-bottom: 80px; }
+    header { background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    header h1 { margin: 0; font-size: 22px; }
+    header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .container { padding: 15px; max-width: 600px; margin: auto; }
+    .section-title { font-size: 17px; font-weight: bold; margin: 18px 0 10px; color: #2f3542; display: flex; align-items: center; gap: 6px; }
+    .card { background: white; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #ffa502; color: white; font-size: 10px; padding: 3px 7px; border-radius: 4px; font-weight: bold; text-transform: uppercase; }
+    .badge-hotel { background: #1e90ff; }
+    .item-name { margin: 6px 0 3px; font-size: 16px; color: #2f3542; }
+    .item-desc { margin: 0; font-size: 12px; color: #747d8c; }
+    .price { font-weight: bold; color: #2ed573; font-size: 15px; margin-top: 5px; }
+    .add-btn { background: #ff4757; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #2f3542; color: white; padding: 14px 20px; display: none; justify-content: space-between; align-items: center; z-index: 200; }
+    .checkout-btn { background: #2ed573; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; }
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 300; justify-content: center; align-items: center; padding: 15px; }
+    .modal-box { background: white; padding: 20px; border-radius: 14px; width: 100%; max-width: 400px; }
+    input, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #dfe4ea; border-radius: 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🍔 SwadKart</h1>
+  <p>घर जैसा स्वाद और शहर के बेस्ट होटल्स — सीधे आपके घर!</p>
+</header>
+
+<div class="container">
+  <div class="section-title">⭐ SwadKart स्पेशल किचन (हमारा खुद का किचन)</div>
+  <div id="personal-menu">
+    <div class="card">
+      <div>
+        <span class="badge">Personal Kitchen</span>
+        <h3 class="item-name">शाही पनीर स्पेशल थाली</h3>
+        <p class="item-desc">शाही पनीर, दाल तड़का, 4 बटर रोटी, जीरा राइस, सलाद</p>
+        <div class="price">₹140</div>
+      </div>
+      <button class="add-btn" onclick="addToCart('शाही पनीर स्पेशल थाली', 140, 'SwadKart Kitchen')">Add +</button>
+    </div>
+    <div class="card">
+      <div>
+        <span class="badge">Personal Kitchen</span>
+        <h3 class="item-name">स्पेशल वेज दम बिरयानी</h3>
+        <p class="item-desc">रायता और ग्रेवी के साथ • ताज़ा और गरमा-गरम</p>
+        <div class="price">₹110</div>
+      </div>
+      <button class="add-btn" onclick="addToCart('स्पेशल वेज दम बिरयानी', 110, 'SwadKart Kitchen')">Add +</button>
+    </div>
+  </div>
+
+  <div class="section-title">🏨 शहर के पार्टनर होटल्स और रेस्टोरेंट</div>
+  <div id="hotel-menu">
+    <div class="card">
+      <div>
+        <span class="badge badge-hotel">राजा भैया रेस्टोरेंट</span>
+        <h3 class="item-name">पनीर चिली + वेज नूडल्स कॉम्बो</h3>
+        <p class="item-desc">फुल प्लेट • 25-30 मिनट डिलीवरी</p>
+        <div class="price">₹130</div>
+      </div>
+      <button class="add-btn" onclick="addToCart('पनीर चिली + नूडल्स', 130, 'राजा भैया रेस्टोरेंट')">Add +</button>
+    </div>
+    <div class="card">
+      <div>
+        <span class="badge badge-hotel">ताज फैमिली ढाबा</span>
+        <h3 class="item-name">दाल मखनी + 2 बटर नान</h3>
+        <p class="item-desc">असली देसी घी तड़का</p>
+        <div class="price">₹120</div>
+      </div>
+      <button class="add-btn" onclick="addToCart('दाल मखनी + 2 बटर नान', 120, 'ताज फैमिली ढाबा')">Add +</button>
+    </div>
+  </div>
+</div>
+
+<!-- कार्ट पट्टी -->
+<div class="cart-bar" id="cartBar">
+  <div>
+    <div id="cartCount" style="font-size:13px; color:#dfe4ea;">0 आइटम</div>
+    <div id="cartTotal" style="font-size:18px; font-weight:bold;">₹0</div>
+  </div>
+  <button class="checkout-btn" onclick="openCheckout()">ऑर्डर करें ➔</button>
+</div>
+
+<!-- ऑर्डर फॉर्म बॉक्स -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">📍 डिलीवरी की जानकारी भरें</h3>
+    <div id="orderSummary" style="background:#f1f2f6; padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px;"></div>
+    <input type="text" id="custName" placeholder="आपका पूरा नाम" required>
+    <input type="tel" id="custPhone" placeholder="मोबाइल नंबर (10 अंक)" required>
+    <textarea id="custAddress" rows="2" placeholder="पूरा पता (मोहल्ला, लैंडमार्क)" required></textarea>
+    <p style="font-size:12px; color:#2ed573; margin:5px 0;">💵 पेमेंट: Cash on Delivery (डिलीवरी पर नकद)</p>
+    <div style="display:flex; gap:10px; margin-top:12px;">
+      <button onclick="closeCheckout()" style="flex:1; padding:10px; border:none; border-radius:8px; background:#dfe4ea; font-weight:bold;">रद्द करें</button>
+      <button onclick="placeOrder()" id="confirmBtn" style="flex:2; padding:10px; border:none; border-radius:8px; background:#2ed573; color:white; font-weight:bold;">ऑर्डर कन्फर्म करें</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, push, set } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBoHMcxNyooYirUGXDQpHOjTJz3vxTTBU",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
+    projectId: "swadkart-3ba69",
+    storageBucket: "swadkart-3ba69.firebasestorage.app",
+    messagingSenderId: "312704559718",
+    appId: "1:312704559718:web:0ec513e91a0b2a65189ba7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  let cart = [];
+
+  window.addToCart = function(name, price, kitchen) {
+    cart.push({ name, price, kitchen });
+    updateCartUI();
+  };
+
+  function updateCartUI() {
+    const bar = document.getElementById('cartBar');
+    if (cart.length > 0) {
+      bar.style.display = 'flex';
+      document.getElementById('cartCount').innerText = cart.length + ' आइटम चुने गए';
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('cartTotal').innerText = 'कुल: ₹' + total;
+    }
+  }
+
+  window.openCheckout = function() {
+    const summary = cart.map(i => `• ${i.name} (${i.kitchen}) - ₹${i.price}`).join('<br>');
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    document.getElementById('orderSummary').innerHTML = summary + `<hr><b>कुल भुगतान: ₹${total}</b>`;
+    document.getElementById('checkoutModal').style.display = 'flex';
+  };
+
+  window.closeCheckout = function() {
+    document.getElementById('checkoutModal').style.display = 'none';
+  };
+
+  window.placeOrder = function() {
+    const name = document.getElementById('custName').value.trim();
+    const phone = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+
+    if (!name || !phone || !address) {
+      alert('कृपया अपना नाम, नंबर और पूरा पता भरें!');
+      return;
+    }
+
+    const btn = document.getElementById('confirmBtn');
+    btn.innerText = 'ऑर्डर भेजा जा रहा है...';
+    btn.disabled = true;
+
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    const orderRef = push(ref(db, 'orders'));
+    
+    set(orderRef, {
+      customerName: name,
+      customerPhone: phone,
+      address: address,
+      items: cart,
+      totalAmount: total,
+      status: 'Pending',
+      time: new Date().toLocaleString('hi-IN')
+    }).then(() => {
+      alert('🎉 बधाई हो! आपका ऑर्डर सफलतापूर्वक लग गया है।');
+      cart = [];
+      document.getElementById('cartBar').style.display = 'none';
+      closeCheckout();
+      btn.innerText = 'ऑर्डर कन्फर्म करें';
+      btn.disabled = false;
+    }).catch((err) => {
+      alert('कुछ समस्या आई: ' + err.message);
+      btn.disabled = false;
+    });
+  };
+</script>
+
+</body>
+</html>
