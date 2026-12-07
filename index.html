@@ -7,7 +7,7 @@
   <style>
     *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f4f6f8;padding-bottom:85px}
     header{background:#ff4757;color:#fff;padding:14px;text-align:center}
-    .nav-tabs{display:flex;background:#d63031}.nav-tab{flex:1;padding:10px;text-align:center;color:#fff;font-weight:bold;font-size:14px}
+    .nav-tabs{display:flex;background:#d63031}.nav-tab{flex:1;padding:10px;text-align:center;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}
     .nav-tab.active{background:#b33939;border-bottom:3px solid #ffeaa7}
     .container{padding:12px;max-width:600px;margin:auto}
     .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
@@ -17,6 +17,7 @@
     .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);justify-content:center;align-items:center;padding:15px}
     .modal-box{background:#fff;padding:18px;border-radius:14px;width:100%;max-width:400px}
     .modal-box input,.modal-box textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+    .map-link{display:block;width:100%;text-align:center;margin-top:10px;padding:10px;background:#1e90ff;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold}
   </style>
 </head>
 <body>
@@ -41,7 +42,7 @@
   <div class="modal-box">
     <h3 style="margin-top:0">📍 डिलीवरी पता</h3>
     <input id="uNam" placeholder="आपका नाम"><input id="uPho" type="tel" placeholder="मोबाइल नंबर"><textarea id="uAdd" rows="2" placeholder="पूरा पता"></textarea>
-    <button onclick="order()" style="width:100%;padding:10px;border:none;border-radius:8px;background:#2ed573;color:#fff;font-weight:bold">कन्फर्म करें</button>
+    <button onclick="order()" id="oBtn" style="width:100%;padding:10px;border:none;border-radius:8px;background:#2ed573;color:#fff;font-weight:bold">कन्फर्म करें</button>
     <button onclick="closeM()" style="width:100%;margin-top:6px;padding:8px;border:none;border-radius:8px">रद्द करें</button>
   </div>
 </div>
@@ -82,33 +83,42 @@ function add(name, price, kitchen) {
 function openM() { document.getElementById('cMod').style.display = 'flex'; }
 function closeM() { document.getElementById('cMod').style.display = 'none'; }
 
-async function order() {
+function order() {
   const customerName = document.getElementById('uNam').value.trim();
   const customerPhone = document.getElementById('uPho').value.trim();
   const address = document.getElementById('uAdd').value.trim();
   if(!customerName || !customerPhone || !address) return alert('सब भरें!');
+  const btn = document.getElementById('oBtn'); btn.innerText = 'ऑर्डर लग रहा है...';
   const totalAmount = cart.reduce((s,i)=>s+i.price,0);
-  await api('orders', 'POST', {customerName, customerPhone, address, items:cart, totalAmount, status:'Pending'});
-  alert('🎉 ऑर्डर लग गया!'); cart = []; document.getElementById('cBar').style.display = 'none'; closeM();
-}
 
-async function openMap(rName) {
-  const loc = await api('riderLocations/' + String(rName).trim());
-  if(!loc || !loc.lat) return alert('⚠️ राइडर की लोकेशन नहीं मिली! पहले Delivery App में लॉगिन करके GPS Allow करें।');
-  window.location.href = "https://google.com" + loc.lat + "," + loc.lng;
+  const saveOrd = async (lat=null, lng=null) => {
+    await api('orders', 'POST', {customerName, customerPhone, address, custLat:lat, custLng:lng, items:cart, totalAmount, status:'Pending'});
+    alert('🎉 ऑर्डर लग गया!'); cart = []; document.getElementById('cBar').style.display = 'none'; btn.innerText = 'कन्फर्म करें'; closeM();
+  };
+
+  if(navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => saveOrd(p.coords.latitude, p.coords.longitude), () => saveOrd());
+  } else saveOrd();
 }
 
 async function track() {
   const p = document.getElementById('tPho').value.trim();
-  const d = await api('orders');
+  const [d, locs] = await Promise.all([api('orders'), api('riderLocations')]);
   const box = document.getElementById('tList'); box.innerHTML = '';
   const f = d ? Object.values(d).filter(o=>o.customerPhone===p).reverse() : [];
   if(!f.length) { box.innerHTML = 'कोई ऑर्डर नहीं मिला'; return; }
   f.forEach(o => {
-    const btn = o.deliveryBoy ? `<button onclick="openMap('${o.deliveryBoy}')" style="width:100%;margin-top:8px;padding:10px;background:#1e90ff;color:#fff;border:none;border-radius:8px;font-weight:bold">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें</button>` : '';
+    let mapHtml = '';
+    if(o.deliveryBoy && locs && locs[o.deliveryBoy] && locs[o.deliveryBoy].lat) {
+      const rLoc = locs[o.deliveryBoy];
+      const url = `https://google.com{rLoc.lat},${rLoc.lng}`;
+      mapHtml = `<a href="${url}" target="_blank" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें (${rLoc.updated||''})</a>`;
+    } else if(o.deliveryBoy) {
+      mapHtml = `<p style="font-size:12px;color:#ffa502">🛵 राइडर: ${o.deliveryBoy} (लोकेशन लोड हो रही है...)</p>`;
+    }
     box.innerHTML += `<div style="background:#fff;padding:14px;border-radius:10px;margin-bottom:10px;border-left:5px solid #2ed573">
       <b>₹${o.totalAmount}</b> [${o.status}]<p style="margin:6px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p>
-      ${btn}
+      ${mapHtml}
     </div>`;
   });
 }
