@@ -62,7 +62,7 @@
     </div>
   </div>
 </div>
- <script>
+<script>
 const dbId = "swadkart-3ba69-default-rtdb";
 const DB = "https://" + dbId + ".firebaseio.com";
 let items = [], cat = 'ALL', cart = [];
@@ -140,8 +140,9 @@ async function order() {
 
 async function trackRiderLive(rPhone) {
   const loc = await api('riderLocations/' + String(rPhone).trim());
-  if(!loc || !loc.lat) return alert('राइडर की लाइव लोकेशन अभी उपलब्ध नहीं है।');
-  window.location.href = "https://google.com" + loc.lat + "," + loc.lng;
+  if(!loc || !loc.lat) return alert('⚠️ राइडर की लाइव लोकेशन अभी उपलब्ध नहीं है।');
+  const mapUrl = "https://google.com" + loc.lat + "," + loc.lng;
+  window.open(mapUrl, '_blank');
 }
 
 async function track() {
@@ -151,7 +152,7 @@ async function track() {
   const f = d ? Object.values(d).filter(o=>o.customerPhone===p).reverse() : [];
   if(!f.length) { box.innerHTML = '<p>कोई ऑर्डर नहीं मिला।</p>'; return; }
   f.forEach(o => {
-    const locBtn = o.riderPhone ? `<button onclick="trackRiderLive('${o.riderPhone}')" style="width:100%;margin-top:8px;padding:8px;background:#1e90ff;color:#fff;border:none;border-radius:6px;font-weight:bold">📍 राइडर की लाइव लोकेशन देखें</button>` : '';
+    const locBtn = o.riderPhone ? `<button type="button" onclick="trackRiderLive('${o.riderPhone}')" style="width:100%;margin-top:8px;padding:8px;background:#1e90ff;color:#fff;border:none;border-radius:6px;font-weight:bold">📍 राइडर की लाइव लोकेशन देखें</button>` : '';
     box.innerHTML += `<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:8px;border-left:4px solid #2ed573">
       <b>₹${o.totalAmount}</b> <span style="background:#ffeaa7;padding:2px 6px;border-radius:4px;font-size:12px">${o.status}</span>
       <p style="margin:6px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p>
