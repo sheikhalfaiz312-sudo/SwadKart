@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
@@ -111,7 +111,7 @@ async function track() {
     let mapHtml = '';
     if(o.deliveryBoy && locs && locs[o.deliveryBoy] && locs[o.deliveryBoy].lat) {
       const rLoc = locs[o.deliveryBoy];
-      const url = `https://google.com{rLoc.lat},${rLoc.lng}`;
+      const url = "https://google.com" + "/?q=" + rLoc.lat + "," + rLoc.lng;
       mapHtml = `<a href="${url}" target="_blank" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें (${rLoc.updated||''})</a>`;
     } else if(o.deliveryBoy) {
       mapHtml = `<p style="font-size:12px;color:#ffa502">🛵 राइडर: ${o.deliveryBoy} (लोकेशन लोड हो रही है...)</p>`;
