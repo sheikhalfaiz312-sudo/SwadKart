@@ -43,7 +43,7 @@
 <div id="trackView" style="display:none" class="container">
   <div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:12px">
     <input id="tPho" type="tel" placeholder="मोबाइल नंबर डालें" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px">
-    <button onclick="track()" style="width:100%;margin-top:8px;padding:10px;background:#1e90ff;color:#fff;border:none;border-radius:8px;font-weight:bold">ऑर्डर देखें</button>
+    <button onclick="track()" style="width:100%;margin-top:8px;padding:10px;background:#1e90ff;color:#fff;border:none;border-radius:8px;font-weight:bold">ऑर्डर व लाइव लोकेशन देखें</button>
   </div>
   <div id="tList"></div>
 </div>
@@ -62,7 +62,7 @@
     </div>
   </div>
 </div>
-<script>
+ <script>
 const dbId = "swadkart-3ba69-default-rtdb";
 const DB = "https://" + dbId + ".firebaseio.com";
 let items = [], cat = 'ALL', cart = [];
@@ -105,7 +105,7 @@ function render() {
     if(cat==='Personal') return i.type==='Personal Kitchen';
     return i.category===cat;
   });
-  if(!list.length) { box.innerHTML = '<p style="text-align:center;color:#777">अभी मेनू खाली है। Admin या Hotel से खाना जोड़ें!</p>'; return; }
+  if(!list.length) { box.innerHTML = '<p style="text-align:center;color:#777">अभी मेनू खाली है।</p>'; return; }
   list.forEach(i => {
     const p = i.type==='Personal Kitchen';
     const img = i.image || 'https://flaticon.com';
@@ -138,6 +138,12 @@ async function order() {
   cart = []; document.getElementById('cBar').style.display = 'none'; closeM();
 }
 
+async function trackRiderLive(rPhone) {
+  const loc = await api('riderLocations/' + String(rPhone).trim());
+  if(!loc || !loc.lat) return alert('राइडर की लाइव लोकेशन अभी उपलब्ध नहीं है।');
+  window.location.href = "https://google.com" + loc.lat + "," + loc.lng;
+}
+
 async function track() {
   const p = document.getElementById('tPho').value.trim();
   const d = await api('orders');
@@ -145,10 +151,17 @@ async function track() {
   const f = d ? Object.values(d).filter(o=>o.customerPhone===p).reverse() : [];
   if(!f.length) { box.innerHTML = '<p>कोई ऑर्डर नहीं मिला।</p>'; return; }
   f.forEach(o => {
-    box.innerHTML += `<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:8px;border-left:4px solid #2ed573"><b>₹${o.totalAmount}</b> [${o.status}]<p style="margin:4px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p><small>${o.deliveryBoy?'🛵 राइडर: '+o.deliveryBoy:''}</small></div>`;
+    const locBtn = o.riderPhone ? `<button onclick="trackRiderLive('${o.riderPhone}')" style="width:100%;margin-top:8px;padding:8px;background:#1e90ff;color:#fff;border:none;border-radius:6px;font-weight:bold">📍 राइडर की लाइव लोकेशन देखें</button>` : '';
+    box.innerHTML += `<div style="background:#fff;padding:12px;border-radius:10px;margin-bottom:8px;border-left:4px solid #2ed573">
+      <b>₹${o.totalAmount}</b> <span style="background:#ffeaa7;padding:2px 6px;border-radius:4px;font-size:12px">${o.status}</span>
+      <p style="margin:6px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p>
+      <small>${o.deliveryBoy?'🛵 राइडर: '+o.deliveryBoy:''}</small>
+      ${locBtn}
+    </div>`;
   });
 }
 init();
 </script>
 </body>
 </html>
+
