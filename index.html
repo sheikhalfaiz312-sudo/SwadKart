@@ -106,7 +106,7 @@
 const UPI_ID = "9340332429@fam";
 const dbId = "swadkart-3ba69-default-rtdb";
 const DB = "https://" + dbId + ".firebaseio.com";
-let items = [], cat = 'ALL', cart = {}, discount = 0, finalPay = 0;
+let items = [], coupons = {}, cat = 'ALL', cart = {}, discount = 0, appliedCode = "", finalPay = 0;
 
 async function api(p, m='GET', b=null) {
   const o = { method: m, headers: {'Content-Type':'application/json'} };
@@ -116,8 +116,9 @@ async function api(p, m='GET', b=null) {
 }
 
 async function init() {
-  const d = await api('menu');
+  const [d, c] = await Promise.all([api('menu'), api('coupons')]);
   items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
+  coupons = c || {};
   render();
 }
 
@@ -179,8 +180,16 @@ function updateBar() {
 
 function applyPromo() {
   const code = document.getElementById('promoIn').value.trim().toUpperCase();
-  if(code === 'SWAD30') { discount = 30; alert('🎉 कूपन SWAD30 लागू! ₹30 की छूट मिली।'); }
-  else { discount = 0; alert('❌ अमान्य कूपन कोड! SWAD30 डालें।'); }
+  const sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0);
+  const cpn = coupons[code];
+  if(!cpn) {
+    discount = 0; appliedCode = ""; alert('❌ यह कूपन कोड मान्य नहीं है या समाप्त हो चुका है!');
+  } else if(sub < Number(cpn.minOrder || 0)) {
+    discount = 0; appliedCode = ""; alert(`⚠️ यह कूपन ₹${cpn.minOrder} या उससे अधिक के ऑर्डर पर लागू होगा!`);
+  } else {
+    discount = Number(cpn.discount); appliedCode = code;
+    alert(`🎉 कूपन ${code} लागू हो गया! आपको ₹${discount} की छूट मिली।`);
+  }
   calcBill();
 }
 
@@ -192,7 +201,7 @@ function calcBill() {
   const itemsHtml = vals.map(i=>`<div class="bill-row"><span>${i.name} x ${i.qty}</span><span>₹${i.price*i.qty}</span></div>`).join('');
   document.getElementById('billBox').innerHTML = `${itemsHtml}<hr style="border:0;border-top:1px dashed #ccc">
     <div class="bill-row"><span>डिलीवरी चार्ज ${sub>=199?'(फ्री!)':''}</span><span>₹${delFee}</span></div>
-    ${discount>0?`<div class="bill-row" style="color:#2ed573"><span>कूपन छूट (SWAD30)</span><span>-₹${discount}</span></div>`:''}
+    ${discount>0?`<div class="bill-row" style="color:#2ed573"><span>कूपन छूट (${appliedCode})</span><span>-₹${discount}</span></div>`:''}
     <div class="bill-row" style="font-weight:bold;font-size:15px;margin-top:6px"><span>कुल भुगतान</span><span>₹${finalPay}</span></div>`;
   document.getElementById('upiPayBtn').href = `upi://pay?pa=${UPI_ID}&pn=SwadKart&am=${finalPay}&cu=INR`;
 }
@@ -202,7 +211,7 @@ function toggleUpi() {
   calcBill();
 }
 
-function openM() { calcBill(); document.getElementById('cMod').style.display = 'flex'; }
+function openM() { discount = 0; appliedCode = ""; calcBill(); document.getElementById('cMod').style.display = 'flex'; }
 function closeM() { document.getElementById('cMod').style.display = 'none'; }
 
 function order() {
@@ -217,10 +226,10 @@ function order() {
   const saveOrd = async (lat=null, lng=null) => {
     await api('orders', 'POST', {
       customerName, customerPhone, address, custLat:lat, custLng:lng,
-      items: orderItems, totalAmount: finalPay, paymentMode, status:'Pending', time: new Date().toLocaleString('hi-IN')
+      items: orderItems, totalAmount: finalPay, paymentMode, coupon: appliedCode, status:'Pending', time: new Date().toLocaleString('hi-IN')
     });
     alert('🎉 बधाई हो! आपका ऑर्डर लग गया है।');
-    cart = {}; discount = 0; updateBar(); render(); btn.innerText = 'ऑर्डर कन्फर्म करें'; closeM();
+    cart = {}; discount = 0; appliedCode = ""; updateBar(); render(); btn.innerText = 'ऑर्डर कन्फर्म करें'; closeM();
   };
 
   if(navigator.geolocation) {
@@ -233,7 +242,7 @@ async function track() {
   const [d, locs] = await Promise.all([api('orders'), api('riderLocations')]);
   const box = document.getElementById('tList'); box.innerHTML = '';
   const f = d ? Object.values(d).filter(o=>o.customerPhone===p).reverse() : [];
-  if(!f.length) { box.innerHTML = '<p>कोई ऑर्डर नहीं मिला।</p>'; return; }
+  if(!f.length) { box.innerHTML = 'कोई ऑर्डर नहीं मिला।'; return; }
   f.forEach(o => {
     let mapHtml = '';
     if(o.deliveryBoy && locs && locs[o.deliveryBoy] && locs[o.deliveryBoy].lat) {
