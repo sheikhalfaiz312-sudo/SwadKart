@@ -1,55 +1,112 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SwadKart - खाना ऑर्डर करें</title>
+  <title>SwadKart - ताज़ा खाना आपके घर</title>
   <style>
-    *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f4f6f8;padding-bottom:85px}
-    header{background:#ff4757;color:#fff;padding:14px;text-align:center}
-    .nav-tabs{display:flex;background:#d63031}.nav-tab{flex:1;padding:10px;text-align:center;color:#fff;font-weight:bold;font-size:14px;cursor:pointer}
-    .nav-tab.active{background:#b33939;border-bottom:3px solid #ffeaa7}
-    .container{padding:12px;max-width:600px;margin:auto}
-    .card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
-    .food-img{width:70px;height:70px;border-radius:10px;object-fit:cover;background:#ffeaa7}
-    .add-btn{background:#ff4757;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:bold}
-    .cart-bar{position:fixed;bottom:0;left:0;right:0;background:#2f3542;color:#fff;padding:12px 18px;display:none;justify-content:space-between;align-items:center}
-    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);justify-content:center;align-items:center;padding:15px}
-    .modal-box{background:#fff;padding:18px;border-radius:14px;width:100%;max-width:400px}
-    .modal-box input,.modal-box textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px}
+    *{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#f4f6f8;padding-bottom:90px}
+    header{background:linear-gradient(135deg,#e23744,#ff6b81);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+    .nav-tabs{display:flex;background:#c0392b}.nav-tab{flex:1;padding:10px;text-align:center;color:#fff;font-weight:bold;font-size:13px;cursor:pointer}
+    .nav-tab.active{background:#96281b;border-bottom:3px solid #ffeaa7}
+    .search-wrap{padding:10px 14px;background:#e23744}.search-wrap input{width:100%;padding:11px 16px;border:none;border-radius:12px;font-size:14px;outline:none}
+    .banner{margin:12px 14px 4px;background:linear-gradient(135deg,#ff9f43,#ee5253);color:#fff;padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+    .cats{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;background:#fff;margin-top:8px}
+    .cat-btn{padding:7px 14px;border-radius:20px;border:1px solid #dfe4ea;background:#f8f9fa;font-size:12px;font-weight:bold;white-space:nowrap}
+    .cat-btn.active{background:#e23744;color:#fff;border-color:#e23744}
+    .container{padding:12px 14px;max-width:600px;margin:auto}
+    .card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+    .food-img{width:82px;height:82px;border-radius:12px;object-fit:cover;background:#ffeaa7;flex-shrink:0}
+    .badge{background:#ffa502;color:#fff;font-size:10px;padding:2px 7px;border-radius:5px;font-weight:bold}
+    .badge-h{background:#1e90ff}
+    .qty-box{display:flex;align-items:center;gap:8px;background:#fff0f1;border:1px solid #e23744;border-radius:8px;padding:4px 8px}
+    .qty-btn{background:none;border:none;color:#e23744;font-weight:bold;font-size:16px;padding:0 4px}
+    .add-btn{background:#fff;color:#e23744;border:1px solid #e23744;padding:7px 16px;border-radius:8px;font-weight:bold}
+    .cart-bar{position:fixed;bottom:10px;left:12px;right:12px;max-width:576px;margin:auto;background:#2ed573;color:#fff;padding:13px 18px;border-radius:14px;display:none;justify-content:space-between;align-items:center;box-shadow:0 4px 15px rgba(46,213,115,.4);z-index:200}
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.65);justify-content:center;align-items:center;padding:14px;z-index:300;overflow-y:auto}
+    .modal-box{background:#fff;padding:18px;border-radius:16px;width:100%;max-width:420px}
+    .modal-box input,.modal-box textarea,.modal-box select{width:100%;padding:10px;margin:6px 0;border:1px solid #dfe4ea;border-radius:8px;font-size:14px}
+    .bill-row{display:flex;justify-content:space-between;font-size:13px;margin:4px 0}
     .map-link{display:block;width:100%;text-align:center;margin-top:10px;padding:10px;background:#1e90ff;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold}
   </style>
 </head>
 <body>
-<header><h1 style="margin:0;font-size:22px">🍔 SwadKart</h1><small>ताज़ा खाना • तेज़ होम डिलीवरी</small></header>
+
+<header>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><h1 style="margin:0;font-size:21px">🍔 SwadKart</h1><small style="opacity:.9">📍 टीकमगढ़ • 25-30 मिनट डिलीवरी</small></div>
+    <span style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold">⭐ 4.8 रेटिंग</span>
+  </div>
+</header>
+
 <div class="nav-tabs">
-  <div class="nav-tab active" onclick="sw('menuView',this)">🍽️ मेनू देखें</div>
-  <div class="nav-tab" onclick="sw('trackView',this)">📦 मेरा ऑर्डर ट्रैक करें</div>
+  <div class="nav-tab active" onclick="sw('menuView',this)">🍽️ खाना ऑर्डर करें</div>
+  <div class="nav-tab" onclick="sw('trackView',this)">📦 लाइव ऑर्डर ट्रैक करें</div>
 </div>
-<div id="menuView" class="container"><div id="liveMenu">लोड हो रहा है...</div></div>
+
+<div id="menuView">
+  <div class="search-wrap"><input id="qIn" onkeyup="render()" placeholder="🔍 पनीर, बिरयानी, थाली या होटल खोजें..."></div>
+  <div class="banner">
+    <div>
+      <div style="font-size:11px;font-weight:bold;background:rgba(0,0,0,.2);display:inline-block;padding:2px 8px;border-radius:4px">MEGA OFFER</div>
+      <h3 style="margin:4px 0 2px;font-size:16px">₹30 की तुरंत छूट पाएं!</h3>
+      <small>कूपन कोड <b>SWAD30</b> लगाएं • ₹199+ पर फ्री डिलीवरी</small>
+    </div>
+    <div style="font-size:28px">🎁</div>
+  </div>
+  <div class="cats">
+    <button class="cat-btn active" onclick="setC('ALL',this)">🍽️ सभी</button>
+    <button class="cat-btn" onclick="setC('Personal',this)">⭐ हमारा किचन</button>
+    <button class="cat-btn" onclick="setC('Thali',this)">🍱 थाली</button>
+    <button class="cat-btn" onclick="setC('Biryani',this)">🍛 बिरयानी</button>
+    <button class="cat-btn" onclick="setC('FastFood',this)">🍔 फास्ट फूड</button>
+  </div>
+  <div class="container"><div id="liveMenu">ताज़ा मेनू लोड हो रहा है...</div></div>
+</div>
+
 <div id="trackView" style="display:none" class="container">
   <div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:12px">
-    <input id="tPho" type="tel" placeholder="मोबाइल नंबर डालें" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px">
-    <button onclick="track()" style="width:100%;margin-top:8px;padding:10px;background:#1e90ff;color:#fff;border:none;border-radius:8px;font-weight:bold">ऑर्डर व लाइव लोकेशन देखें</button>
+    <input id="tPho" type="tel" placeholder="ऑर्डर वाला मोबाइल नंबर डालें" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px">
+    <button onclick="track()" style="width:100%;margin-top:8px;padding:11px;background:#1e90ff;color:#fff;border:none;border-radius:8px;font-weight:bold">ऑर्डर व लाइव लोकेशन देखें</button>
   </div>
   <div id="tList"></div>
 </div>
-<div class="cart-bar" id="cBar">
-  <div><small id="cCnt">0 आइटम</small><div id="cTot" style="font-weight:bold">₹0</div></div>
-  <button onclick="openM()" style="background:#2ed573;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold">ऑर्डर करें ➔</button>
+
+<div class="cart-bar" id="cBar" onclick="openM()">
+  <div><small id="cCnt">0 आइटम</small><div id="cTot" style="font-weight:bold;font-size:17px">₹0</div></div>
+  <div style="font-weight:bold;font-size:15px">कार्ट देखें व ऑर्डर करें ➔</div>
 </div>
+
 <div class="modal" id="cMod">
   <div class="modal-box">
-    <h3 style="margin-top:0">📍 डिलीवरी पता</h3>
-    <input id="uNam" placeholder="आपका नाम"><input id="uPho" type="tel" placeholder="मोबाइल नंबर"><textarea id="uAdd" rows="2" placeholder="पूरा पता"></textarea>
-    <button onclick="order()" id="oBtn" style="width:100%;padding:10px;border:none;border-radius:8px;background:#2ed573;color:#fff;font-weight:bold">कन्फर्म करें</button>
-    <button onclick="closeM()" style="width:100%;margin-top:6px;padding:8px;border:none;border-radius:8px">रद्द करें</button>
+    <h3 style="margin:0 0 8px">🧾 बिल और डिलीवरी विवरण</h3>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <input id="promoIn" placeholder="कूपन कोड (जैसे: SWAD30)" style="margin:0">
+      <button onclick="applyPromo()" style="background:#ffa502;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:bold">लागू करें</button>
+    </div>
+    <div id="billBox" style="background:#f8f9fa;padding:10px;border-radius:10px;margin-bottom:8px"></div>
+    <input id="uNam" placeholder="आपका पूरा नाम">
+    <input id="uPho" type="tel" placeholder="मोबाइल नंबर (10 अंक)">
+    <textarea id="uAdd" rows="2" placeholder="पूरा पता (मोहल्ला, लैंडमार्क)"></textarea>
+    <select id="payMode" onchange="toggleUpi()">
+      <option value="COD">💵 Cash on Delivery (डिलीवरी पर नकद)</option>
+      <option value="UPI">💳 Online UPI (PhonePe / GPay / FamPay)</option>
+    </select>
+    <div id="upiBox" style="display:none;background:#e8f8f5;padding:10px;border-radius:8px;margin:6px 0;text-align:center">
+      <p style="margin:0 0 6px;font-size:12px;color:#16a085">नीचे बटन दबाकर पेमेंट करें और फिर <b>ऑर्डर कन्फर्म</b> दबाएं:</p>
+      <a id="upiPayBtn" href="#" style="display:block;background:#5f27cd;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold">📲 अभी UPI से पेमेंट करें</a>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button onclick="closeM()" style="flex:1;padding:11px;border:none;border-radius:8px;background:#dfe4ea;font-weight:bold">रद्द करें</button>
+      <button onclick="order()" id="oBtn" style="flex:2;padding:11px;border:none;border-radius:8px;background:#2ed573;color:#fff;font-weight:bold">ऑर्डर कन्फर्म करें</button>
+    </div>
   </div>
 </div>
-<script>
+ <script>
+const UPI_ID = "9340332429@fam";
 const dbId = "swadkart-3ba69-default-rtdb";
 const DB = "https://" + dbId + ".firebaseio.com";
-let cart = [];
+let items = [], cat = 'ALL', cart = {}, discount = 0, finalPay = 0;
 
 async function api(p, m='GET', b=null) {
   const o = { method: m, headers: {'Content-Type':'application/json'} };
@@ -60,11 +117,8 @@ async function api(p, m='GET', b=null) {
 
 async function init() {
   const d = await api('menu');
-  const box = document.getElementById('liveMenu'); box.innerHTML = '';
-  if(!d) { box.innerHTML = 'मेनू खाली है'; return; }
-  Object.values(d).forEach(i => {
-    box.innerHTML += `<div class="card"><img src="${i.image||'https://flaticon.com'}" class="food-img"><div style="flex:1"><small style="color:#1e90ff;font-weight:bold">${i.hotelName}</small><h3 style="margin:3px 0">${i.name}</h3><b style="color:#2ed573">₹${i.price}</b></div><button class="add-btn" onclick="add('${i.name}',${i.price},'${i.hotelName}')">Add +</button></div>`;
-  });
+  items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
+  render();
 }
 
 function sw(v, el) {
@@ -74,26 +128,99 @@ function sw(v, el) {
   el.classList.add('active');
 }
 
-function add(name, price, kitchen) {
-  cart.push({name, price, kitchen});
-  document.getElementById('cBar').style.display = 'flex';
-  document.getElementById('cCnt').innerText = cart.length + ' आइटम';
-  document.getElementById('cTot').innerText = '₹' + cart.reduce((s,i)=>s+i.price,0);
+function setC(c, el) {
+  cat = c;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  render();
 }
-function openM() { document.getElementById('cMod').style.display = 'flex'; }
+
+function render() {
+  const q = document.getElementById('qIn').value.toLowerCase();
+  const box = document.getElementById('liveMenu'); box.innerHTML = '';
+  const list = items.filter(i => {
+    const m = (i.name||'').toLowerCase().includes(q) || (i.hotelName||'').toLowerCase().includes(q);
+    if(!m) return false;
+    if(cat==='ALL') return true;
+    if(cat==='Personal') return i.type==='Personal Kitchen';
+    return i.category===cat;
+  });
+  if(!list.length) { box.innerHTML = '<p style="text-align:center;color:#777">कोई आइटम नहीं मिला।</p>'; return; }
+  list.forEach(i => {
+    const p = i.type==='Personal Kitchen';
+    const img = i.image || 'https://flaticon.com';
+    const qty = cart[i.id] ? cart[i.id].qty : 0;
+    const btnHtml = qty === 0
+      ? `<button class="add-btn" onclick="chgQty('${i.id}',1)">ADD +</button>`
+      : `<div class="qty-box"><button class="qty-btn" onclick="chgQty('${i.id}',-1)">-</button><b>${qty}</b><button class="qty-btn" onclick="chgQty('${i.id}',1)">+</button></div>`;
+    box.innerHTML += `<div class="card"><img src="${img}" class="food-img"><div style="flex:1"><span class="badge ${p?'':'badge-h'}">${i.hotelName}</span><h3 style="margin:4px 0 2px;font-size:15px">${i.name}</h3><small style="color:#747d8c">${i.desc||'ताज़ा व स्वादिष्ट'} • ⭐ 4.6</small><div style="font-weight:bold;color:#2f3542;margin-top:4px;font-size:15px">₹${i.price}</div></div>${btnHtml}</div>`;
+  });
+}
+
+function chgQty(id, delta) {
+  const item = items.find(x => x.id === id);
+  if(!item) return;
+  if(!cart[id]) cart[id] = { name: item.name, price: Number(item.price), kitchen: item.hotelName, qty: 0 };
+  cart[id].qty += delta;
+  if(cart[id].qty <= 0) delete cart[id];
+  updateBar(); render();
+}
+
+function updateBar() {
+  const vals = Object.values(cart);
+  const totQty = vals.reduce((s,i)=>s+i.qty, 0);
+  const subTot = vals.reduce((s,i)=>s+(i.price*i.qty), 0);
+  const bar = document.getElementById('cBar');
+  if(totQty === 0) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  document.getElementById('cCnt').innerText = totQty + ' आइटम चुने गए';
+  document.getElementById('cTot').innerText = '₹' + subTot + ' + डिलीवरी';
+}
+
+function applyPromo() {
+  const code = document.getElementById('promoIn').value.trim().toUpperCase();
+  if(code === 'SWAD30') { discount = 30; alert('🎉 कूपन SWAD30 लागू! ₹30 की छूट मिली।'); }
+  else { discount = 0; alert('❌ अमान्य कूपन कोड! SWAD30 डालें।'); }
+  calcBill();
+}
+
+function calcBill() {
+  const vals = Object.values(cart);
+  const sub = vals.reduce((s,i)=>s+(i.price*i.qty), 0);
+  const delFee = sub >= 199 ? 0 : 20;
+  finalPay = Math.max(0, sub + delFee - discount);
+  const itemsHtml = vals.map(i=>`<div class="bill-row"><span>${i.name} x ${i.qty}</span><span>₹${i.price*i.qty}</span></div>`).join('');
+  document.getElementById('billBox').innerHTML = `${itemsHtml}<hr style="border:0;border-top:1px dashed #ccc">
+    <div class="bill-row"><span>डिलीवरी चार्ज ${sub>=199?'(फ्री!)':''}</span><span>₹${delFee}</span></div>
+    ${discount>0?`<div class="bill-row" style="color:#2ed573"><span>कूपन छूट (SWAD30)</span><span>-₹${discount}</span></div>`:''}
+    <div class="bill-row" style="font-weight:bold;font-size:15px;margin-top:6px"><span>कुल भुगतान</span><span>₹${finalPay}</span></div>`;
+  document.getElementById('upiPayBtn').href = `upi://pay?pa=${UPI_ID}&pn=SwadKart&am=${finalPay}&cu=INR`;
+}
+
+function toggleUpi() {
+  document.getElementById('upiBox').style.display = document.getElementById('payMode').value === 'UPI' ? 'block' : 'none';
+  calcBill();
+}
+
+function openM() { calcBill(); document.getElementById('cMod').style.display = 'flex'; }
 function closeM() { document.getElementById('cMod').style.display = 'none'; }
 
 function order() {
   const customerName = document.getElementById('uNam').value.trim();
   const customerPhone = document.getElementById('uPho').value.trim();
   const address = document.getElementById('uAdd').value.trim();
-  if(!customerName || !customerPhone || !address) return alert('सब भरें!');
+  const paymentMode = document.getElementById('payMode').value;
+  if(!customerName || !customerPhone || !address) return alert('कृपया नाम, मोबाइल और पता भरें!');
   const btn = document.getElementById('oBtn'); btn.innerText = 'ऑर्डर लग रहा है...';
-  const totalAmount = cart.reduce((s,i)=>s+i.price,0);
+  const orderItems = Object.values(cart).map(i => ({ name: `${i.name} (x${i.qty})`, price: i.price*i.qty, kitchen: i.kitchen }));
 
   const saveOrd = async (lat=null, lng=null) => {
-    await api('orders', 'POST', {customerName, customerPhone, address, custLat:lat, custLng:lng, items:cart, totalAmount, status:'Pending'});
-    alert('🎉 ऑर्डर लग गया!'); cart = []; document.getElementById('cBar').style.display = 'none'; btn.innerText = 'कन्फर्म करें'; closeM();
+    await api('orders', 'POST', {
+      customerName, customerPhone, address, custLat:lat, custLng:lng,
+      items: orderItems, totalAmount: finalPay, paymentMode, status:'Pending', time: new Date().toLocaleString('hi-IN')
+    });
+    alert('🎉 बधाई हो! आपका ऑर्डर लग गया है।');
+    cart = {}; discount = 0; updateBar(); render(); btn.innerText = 'ऑर्डर कन्फर्म करें'; closeM();
   };
 
   if(navigator.geolocation) {
@@ -106,18 +233,17 @@ async function track() {
   const [d, locs] = await Promise.all([api('orders'), api('riderLocations')]);
   const box = document.getElementById('tList'); box.innerHTML = '';
   const f = d ? Object.values(d).filter(o=>o.customerPhone===p).reverse() : [];
-  if(!f.length) { box.innerHTML = 'कोई ऑर्डर नहीं मिला'; return; }
+  if(!f.length) { box.innerHTML = '<p>कोई ऑर्डर नहीं मिला।</p>'; return; }
   f.forEach(o => {
     let mapHtml = '';
     if(o.deliveryBoy && locs && locs[o.deliveryBoy] && locs[o.deliveryBoy].lat) {
       const rLoc = locs[o.deliveryBoy];
-      const url = "https://google.com" + "/?q=" + rLoc.lat + "," + rLoc.lng;
-      mapHtml = `<a href="${url}" target="_blank" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें (${rLoc.updated||''})</a>`;
-    } else if(o.deliveryBoy) {
-      mapHtml = `<p style="font-size:12px;color:#ffa502">🛵 राइडर: ${o.deliveryBoy} (लोकेशन लोड हो रही है...)</p>`;
+      const url = "https://maps." + "https://google.com" + rLoc.lat + "," + rLoc.lng;
+      mapHtml = `<a href="${url}" target="_blank" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें</a>`;
     }
-    box.innerHTML += `<div style="background:#fff;padding:14px;border-radius:10px;margin-bottom:10px;border-left:5px solid #2ed573">
-      <b>₹${o.totalAmount}</b> [${o.status}]<p style="margin:6px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p>
+    box.innerHTML += `<div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:10px;border-left:5px solid #2ed573">
+      <div style="display:flex;justify-content:space-between"><b>₹${o.totalAmount} (${o.paymentMode||'COD'})</b><span style="background:#ffeaa7;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:bold">${o.status}</span></div>
+      <p style="margin:6px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p>
       ${mapHtml}
     </div>`;
   });
