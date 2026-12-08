@@ -11,6 +11,11 @@
     .nav-tab.active{background:#96281b;border-bottom:3px solid #ffeaa7}
     .search-wrap{padding:10px 14px;background:#e23744}.search-wrap input{width:100%;padding:11px 16px;border:none;border-radius:12px;font-size:14px;outline:none}
     .banner{margin:12px 14px 4px;background:linear-gradient(135deg,#ff9f43,#ee5253);color:#fff;padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+    .sec-head{padding:10px 14px 4px;font-weight:bold;font-size:15px;color:#2f3542;display:flex;justify-content:space-between;align-items:center}
+    .hotels-row{display:flex;gap:10px;padding:8px 14px;overflow-x:auto}
+    .h-card{min-width:135px;background:#fff;padding:12px 10px;border-radius:12px;text-align:center;border:2px solid #eee;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.04);flex-shrink:0}
+    .h-card.active{border-color:#e23744;background:#fff0f1}
+    .h-icon{font-size:26px;margin-bottom:4px}
     .cats{display:flex;gap:8px;padding:10px 14px;overflow-x:auto;background:#fff;margin-top:8px}
     .cat-btn{padding:7px 14px;border-radius:20px;border:1px solid #dfe4ea;background:#f8f9fa;font-size:12px;font-weight:bold;white-space:nowrap}
     .cat-btn.active{background:#e23744;color:#fff;border-color:#e23744}
@@ -40,7 +45,7 @@
 </header>
 
 <div class="nav-tabs">
-  <div class="nav-tab active" onclick="sw('menuView',this)">🍽️ खाना ऑर्डर करें</div>
+  <div class="nav-tab active" onclick="sw('menuView',this)">🍽️ होटल्स व मेनू</div>
   <div class="nav-tab" onclick="sw('trackView',this)">📦 लाइव ऑर्डर ट्रैक करें</div>
 </div>
 
@@ -54,6 +59,14 @@
     </div>
     <div style="font-size:28px">🎁</div>
   </div>
+
+  <!-- होटल्स की पूरी लिस्ट -->
+  <div class="sec-head">
+    <span>🏨 होटल्स और किचन चुनें</span>
+    <small id="clearHotelBtn" style="color:#e23744;display:none;cursor:pointer" onclick="selHotel('ALL')">सभी दिखाएं ✕</small>
+  </div>
+  <div class="hotels-row" id="hotelsListRow"></div>
+
   <div class="cats">
     <button class="cat-btn active" onclick="setC('ALL',this)">🍽️ सभी</button>
     <button class="cat-btn" onclick="setC('Personal',this)">⭐ हमारा किचन</button>
@@ -61,7 +74,10 @@
     <button class="cat-btn" onclick="setC('Biryani',this)">🍛 बिरयानी</button>
     <button class="cat-btn" onclick="setC('FastFood',this)">🍔 फास्ट फूड</button>
   </div>
-  <div class="container"><div id="liveMenu">ताज़ा मेनू लोड हो रहा है...</div></div>
+  <div class="container">
+    <div id="activeHotelTitle" style="font-weight:bold;margin-bottom:10px;color:#2f3542">🍽️ सभी होटल्स का मेनू</div>
+    <div id="liveMenu">ताज़ा मेनू लोड हो रहा है...</div>
+  </div>
 </div>
 
 <div id="trackView" style="display:none" class="container">
@@ -106,7 +122,7 @@
 const UPI_ID = "9340332429@fam";
 const dbId = "swadkart-3ba69-default-rtdb";
 const DB = "https://" + dbId + ".firebaseio.com";
-let items = [], coupons = {}, cat = 'ALL', cart = {}, discount = 0, appliedCode = "", finalPay = 0;
+let items = [], hotelsList = [], coupons = {}, cat = 'ALL', selectedHotel = 'ALL', cart = {}, discount = 0, appliedCode = "", finalPay = 0;
 
 async function api(p, m='GET', b=null) {
   const o = { method: m, headers: {'Content-Type':'application/json'} };
@@ -116,9 +132,35 @@ async function api(p, m='GET', b=null) {
 }
 
 async function init() {
-  const [d, c] = await Promise.all([api('menu'), api('coupons')]);
+  const [d, h, c] = await Promise.all([api('menu'), api('hotels'), api('coupons')]);
   items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
+  hotelsList = h ? Object.values(h) : [];
   coupons = c || {};
+  renderHotels();
+  render();
+}
+
+function renderHotels() {
+  const row = document.getElementById('hotelsListRow');
+  row.innerHTML = `<div class="h-card ${selectedHotel==='ALL'?'active':''}" onclick="selHotel('ALL')">
+    <div class="h-icon">🍽️</div><b style="font-size:12px">सभी होटल्स</b><br><small style="color:#777">पूरा मेनू</small>
+  </div>
+  <div class="h-card ${selectedHotel==='SwadKart Personal Kitchen'?'active':''}" onclick="selHotel('SwadKart Personal Kitchen')">
+    <div class="h-icon">⭐</div><b style="font-size:12px">SwadKart Kitchen</b><br><small style="color:#ffa502">हमारा किचन</small>
+  </div>`;
+  hotelsList.forEach(h => {
+    const safeName = h.name.replace(/'/g, "");
+    row.innerHTML += `<div class="h-card ${selectedHotel===h.name?'active':''}" onclick="selHotel('${safeName}')">
+      <div class="h-icon">🏨</div><b style="font-size:12px">${h.name}</b><br><small style="color:#2ed573">⭐ 4.6 • ओपन</small>
+    </div>`;
+  });
+}
+
+function selHotel(hName) {
+  selectedHotel = hName;
+  document.getElementById('clearHotelBtn').style.display = hName === 'ALL' ? 'none' : 'inline';
+  document.getElementById('activeHotelTitle').innerText = hName === 'ALL' ? '🍽️ सभी होटल्स का मेनू' : '🏨 ' + hName + ' का पूरा मेनू';
+  renderHotels();
   render();
 }
 
@@ -142,11 +184,12 @@ function render() {
   const list = items.filter(i => {
     const m = (i.name||'').toLowerCase().includes(q) || (i.hotelName||'').toLowerCase().includes(q);
     if(!m) return false;
+    if(selectedHotel !== 'ALL' && i.hotelName !== selectedHotel) return false;
     if(cat==='ALL') return true;
     if(cat==='Personal') return i.type==='Personal Kitchen';
     return i.category===cat;
   });
-  if(!list.length) { box.innerHTML = '<p style="text-align:center;color:#777">कोई आइटम नहीं मिला।</p>'; return; }
+  if(!list.length) { box.innerHTML = '<p style="text-align:center;color:#777">इस होटल या कैटेगरी में अभी कोई आइटम नहीं है।</p>'; return; }
   list.forEach(i => {
     const p = i.type==='Personal Kitchen';
     const img = i.image || 'https://flaticon.com';
