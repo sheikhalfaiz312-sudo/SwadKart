@@ -35,6 +35,8 @@
   </style>
 </head>
 <body>
+  <div id="closedBanner" style="display:none;background:#ff4757;color:#fff;padding:10px;text-align:center;font-weight:bold">🔴 अभी SwadKart की डिलीवरी बंद है!</div>
+<div id="noticeBar" style="display:none;background:#ffeaa7;color:#2d3436;padding:6px;text-align:center;font-size:12px;font-weight:bold"></div>
   <header>
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div><h1 style="margin:0;font-size:21px">🍔 SwadKart</h1><small>📍 टीकमगढ़ • 25-30 मिनट डिलीवरी</small></div>
@@ -50,6 +52,10 @@
   <div class="banner">
     <div><h3 style="margin:0 0 2px;font-size:16px">₹30 की तुरंत छूट पाएं!</h3><small>कूपन कोड <b>SWAD30</b> लगाएं • ₹199+ पर फ्री डिलीवरी</small></div>
     <div style="font-size:28px">🎁</div>
+  </div>
+  <div style="margin:8px 14px;background:#5f27cd;color:#fff;padding:12px;border-radius:12px;display:flex;justify-content:space-between;align-items:center">
+  <div><b>🤝 शेयर करें व ₹25 पाएं!</b><br><small>कोड REFER25 अनलॉक होगा</small></div>
+  <a href="whatsapp://send?text=SwadKart%20se%20khana%20order%20karein!" onclick="localStorage.setItem('referUnlocked','yes')" style="background:#ffeaa7;color:#000;padding:7px 12px;border-radius:8px;font-weight:bold;text-decoration:none">शेयर ➔</a>
   </div>
   <div class="sec-head"><span>🏨 होटल्स और किचन चुनें</span><small id="clearHotelBtn" style="color:#e23744;display:none;cursor:pointer" onclick="selHotel('ALL')">सभी दिखाएं ✕</small></div>
   <div class="hotels-row" id="hotelsListRow"></div>
@@ -120,6 +126,10 @@ async function init() {
     if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
     if(localStorage.getItem('uPho')) { document.getElementById('uPho').value = localStorage.getItem('uPho'); document.getElementById('tPho').value = localStorage.getItem('uPho'); }
     if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
+    const s = await api('appSettings');
+window.appSettings = s || { isOpen: true, minOrder: 99, notice: "" };
+if(window.appSettings.isOpen === false) document.getElementById('closedBanner').style.display = 'block';
+if(window.appSettings.notice) { const nb = document.getElementById('noticeBar'); nb.innerText = window.appSettings.notice; nb.style.display = 'block'; }
     renderHotels(); render();
   } catch(e) {
     document.getElementById('liveMenu').innerHTML = 'डेटा लोड नहीं हो पाया, पेज रिफ्रेश करें।';
@@ -198,6 +208,7 @@ function updateBar() {
 function applyPromo() {
   const code = document.getElementById('promoIn').value.trim().toUpperCase(), sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0), cpn = coupons[code];
   if(!cpn) { discount = 0; appliedCode = ""; alert('❌ अमान्य कूपन कोड!'); }
+    if(code === 'REFER25' && localStorage.getItem('referUnlocked') === 'yes') { discount = 25; appliedCode = 'REFER25'; alert('🎉 ₹25 छूट मिली!'); calcBill(); return; }
   else if(sub < Number(cpn.minOrder || 0)) { discount = 0; appliedCode = ""; alert(`⚠️ यह कूपन ₹${cpn.minOrder}+ के ऑर्डर पर लागू होगा!`); }
   else { discount = Number(cpn.discount); appliedCode = code; alert(`🎉 कूपन ${code} लागू! ₹${discount} की छूट मिली।`); }
   calcBill();
@@ -212,7 +223,13 @@ function calcBill() {
 }
 
 function toggleUpi() { document.getElementById('upiBox').style.display = document.getElementById('payMode').value === 'UPI' ? 'block' : 'none'; calcBill(); }
-function openM() { discount = 0; appliedCode = ""; calcBill(); document.getElementById('cMod').style.display = 'flex'; }
+function openM() {
+  if(window.appSettings && window.appSettings.isOpen === false) return alert('🔴 अभी SwadKart बंद है!');
+  const sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0), minReq = Number((window.appSettings && window.appSettings.minOrder) || 99);
+  if(sub < minReq) return alert('⚠️ कम से कम ₹' + minReq + ' का ऑर्डर करना ज़रूरी है!');
+  discount = 0; appliedCode = ""; calcBill(); document.getElementById('cMod').style.display = 'flex';
+}
+    
 function closeM() { document.getElementById('cMod').style.display = 'none'; }
 
 function order() {
