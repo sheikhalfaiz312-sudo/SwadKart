@@ -97,73 +97,11 @@
     </div>
   </div>
 </div>
-<script>
-  <header>
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <div><h1 style="margin:0;font-size:21px">🍔 SwadKart</h1><small>📍 टीकमगढ़ • 25-30 मिनट डिलीवरी</small></div>
-    <span style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold">⭐ 4.8 रेटिंग</span>
-  </div>
-</header>
-<div class="nav-tabs">
-  <div class="nav-tab active" onclick="sw('menuView',this)">🍽️ होटल्स व मेनू</div>
-  <div class="nav-tab" onclick="sw('trackView',this)">📦 लाइव ऑर्डर ट्रैक करें</div>
-</div>
-<div id="menuView">
-  <div class="search-wrap"><input id="qIn" onkeyup="render()" placeholder="🔍 पनीर, बिरयानी, थाली या होटल खोजें..."></div>
-  <div class="banner">
-    <div><h3 style="margin:0 0 2px;font-size:16px">₹30 की तुरंत छूट पाएं!</h3><small>कूपन कोड <b>SWAD30</b> लगाएं • ₹199+ पर फ्री डिलीवरी</small></div>
-    <div style="font-size:28px">🎁</div>
-  </div>
-  <div class="sec-head"><span>🏨 होटल्स और किचन चुनें</span><small id="clearHotelBtn" style="color:#e23744;display:none;cursor:pointer" onclick="selHotel('ALL')">सभी दिखाएं ✕</small></div>
-  <div class="hotels-row" id="hotelsListRow"></div>
-  <div class="cats">
-    <button class="cat-btn active" onclick="setC('ALL',this)">🍽️ सभी</button>
-    <button class="cat-btn" onclick="setC('Personal',this)">⭐ हमारा किचन</button>
-    <button class="cat-btn" onclick="setC('Thali',this)">🍱 थाली</button>
-    <button class="cat-btn" onclick="setC('Biryani',this)">🍛 बिरयानी</button>
-    <button class="cat-btn" onclick="setC('FastFood',this)">🍔 फास्ट फूड</button>
-  </div>
-  <div class="container">
-    <div id="activeHotelTitle" style="font-weight:bold;margin-bottom:10px;color:#2f3542">🍽️ सभी होटल्स का मेनू</div>
-    <div id="liveMenu">ताज़ा मेनू लोड हो रहा है...</div>
-  </div>
-</div>
-<div id="trackView" style="display:none" class="container">
-  <div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:12px">
-    <input id="tPho" type="tel" placeholder="ऑर्डर वाला मोबाइल नंबर डालें" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:8px">
-    <button onclick="track()" style="width:100%;margin-top:8px;padding:11px;background:#1e90ff;color:#fff;border:none;border-radius:8px;font-weight:bold">ऑर्डर व लाइव लोकेशन देखें</button>
-  </div>
-  <div id="tList"></div>
-</div>
-<a href="whatsapp://send?phone=919340332429&text=Namaste%20SwadKart,%20mujhe%20help%20chahiye" class="wa-btn">💬</a>
-<div class="cart-bar" id="cBar" onclick="openM()">
-  <div><small id="cCnt">0 आइटम</small><div id="cTot" style="font-weight:bold;font-size:17px">₹0</div></div>
-  <div style="font-weight:bold;font-size:15px">कार्ट देखें व ऑर्डर करें ➔</div>
-</div>
-<div class="modal" id="cMod">
-  <div class="modal-box">
-    <h3 style="margin:0 0 8px">🧾 बिल और डिलीवरी विवरण</h3>
-    <div style="display:flex;gap:6px;margin-bottom:8px">
-      <input id="promoIn" placeholder="कूपन कोड (जैसे: SWAD30)" style="margin:0">
-      <button onclick="applyPromo()" style="background:#ffa502;color:#fff;border:none;padding:0 14px;border-radius:8px;font-weight:bold">लागू करें</button>
-    </div>
-    <div id="billBox" style="background:#f8f9fa;padding:10px;border-radius:10px;margin-bottom:8px"></div>
-    <input id="uNam" placeholder="आपका पूरा नाम"><input id="uPho" type="tel" placeholder="मोबाइल नंबर (10 अंक)"><textarea id="uAdd" rows="2" placeholder="पूरा पता (मोहल्ला, लैंडमार्क)"></textarea>
-    <select id="payMode" onchange="toggleUpi()"><option value="COD">💵 Cash on Delivery (डिलीवरी पर नकद)</option><option value="UPI">💳 Online UPI (PhonePe / GPay / FamPay)</option></select>
-    <div id="upiBox" style="display:none;background:#e8f8f5;padding:10px;border-radius:8px;margin:6px 0;text-align:center">
-      <p style="margin:0 0 6px;font-size:12px;color:#16a085">नीचे बटन दबाकर पेमेंट करें और फिर <b>ऑर्डर कन्फर्म</b> दबाएं:</p>
-      <a id="upiPayBtn" href="#" style="display:block;background:#5f27cd;color:#fff;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold">📲 अभी UPI से पेमेंट करें</a>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button onclick="closeM()" style="flex:1;padding:11px;border:none;border-radius:8px;background:#dfe4ea;font-weight:bold">रद्द करें</button>
-      <button onclick="order()" id="oBtn" style="flex:2;padding:11px;border:none;border-radius:8px;background:#2ed573;color:#fff;font-weight:bold">ऑर्डर कन्फर्म करें</button>
-    </div>
-  </div>
-</div>
-<script>
+  <script>
 const UPI_ID = "9340332429@fam";
 const dbId = "swadkart-3ba69-default-rtdb";
 const DB = "https://" + dbId + ".firebaseio.com";
+const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ffeaa7'/><text x='50' y='62' font-size='50' text-anchor='middle'>🍲</text></svg>";
 let items = [], hotelsList = [], coupons = {}, cat = 'ALL', selectedHotel = 'ALL', cart = {}, discount = 0, appliedCode = "", finalPay = 0;
 
 async function api(p, m='GET', b=null) {
@@ -174,14 +112,18 @@ async function api(p, m='GET', b=null) {
 }
 
 async function init() {
-  const [d, h, c] = await Promise.all([api('menu'), api('hotels'), api('coupons')]);
-  items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
-  hotelsList = h ? Object.values(h) : [];
-  coupons = c || {};
-  if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
-  if(localStorage.getItem('uPho')) { document.getElementById('uPho').value = localStorage.getItem('uPho'); document.getElementById('tPho').value = localStorage.getItem('uPho'); }
-  if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
-  renderHotels(); render();
+  try {
+    const [d, h, c] = await Promise.all([api('menu'), api('hotels'), api('coupons')]);
+    items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
+    hotelsList = h ? Object.values(h) : [];
+    coupons = c || {};
+    if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
+    if(localStorage.getItem('uPho')) { document.getElementById('uPho').value = localStorage.getItem('uPho'); document.getElementById('tPho').value = localStorage.getItem('uPho'); }
+    if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
+    renderHotels(); render();
+  } catch(e) {
+    document.getElementById('liveMenu').innerHTML = 'डेटा लोड नहीं हो पाया, पेज रिफ्रेश करें।';
+  }
 }
 
 function isHotelOpen(hName) {
@@ -195,7 +137,7 @@ function renderHotels() {
   row.innerHTML = `<div class="h-card ${selectedHotel==='ALL'?'active':''}" onclick="selHotel('ALL')"><div style="font-size:24px">🍽️</div><b style="font-size:12px">सभी होटल्स</b><br><small style="color:#777">पूरा मेनू</small></div>
   <div class="h-card ${selectedHotel==='SwadKart Personal Kitchen'?'active':''}" onclick="selHotel('SwadKart Personal Kitchen')"><div style="font-size:24px">⭐</div><b style="font-size:12px">SwadKart Kitchen</b><br><small style="color:#2ed573">● ओपन</small></div>`;
   hotelsList.forEach(h => {
-    const open = h.isOpen !== false, safeName = h.name.replace(/'/g, "");
+    const open = h.isOpen !== false, safeName = (h.name || '').replace(/'/g, "");
     row.innerHTML += `<div class="h-card ${selectedHotel===h.name?'active':''} ${open?'':'closed'}" onclick="selHotel('${safeName}')"><div style="font-size:24px">🏨</div><b style="font-size:12px">${h.name}</b><br><small style="color:${open?'#2ed573':'#ff4757'}">${open?'● ओपन':'🔴 बंद है'}</small></div>`;
   });
 }
@@ -230,13 +172,13 @@ function render() {
   });
   if(!list.length) { box.innerHTML = '<p style="text-align:center;color:#777">कोई आइटम नहीं मिला।</p>'; return; }
   list.forEach(i => {
-    const p = i.type==='Personal Kitchen', img = i.image || 'https://flaticon.com';
+    const p = i.type==='Personal Kitchen', img = i.image || DEFAULT_IMG;
     const open = isHotelOpen(i.hotelName) && (i.inStock !== false), qty = cart[i.id] ? cart[i.id].qty : 0;
     let btnHtml = !open ? `<span style="font-size:11px;color:#ff4757;font-weight:bold;background:#ffeaa7;padding:4px 8px;border-radius:6px">बंद / स्टॉक नहीं</span>` : (qty === 0 ? `<button class="add-btn" onclick="chgQty('${i.id}',1)">ADD +</button>` : `<div class="qty-box"><button class="qty-btn" onclick="chgQty('${i.id}',-1)">-</button><b>${qty}</b><button class="qty-btn" onclick="chgQty('${i.id}',1)">+</button></div>`);
     box.innerHTML += `<div class="card"><img src="${img}" class="food-img"><div style="flex:1"><span class="badge ${p?'':'badge-h'}">${i.hotelName}</span><h3 style="margin:4px 0 2px;font-size:15px">${i.name}</h3><small style="color:#747d8c">${i.desc||'ताज़ा व स्वादिष्ट'} • ⭐ 4.7</small><div style="font-weight:bold;color:#2f3542;margin-top:4px;font-size:15px">₹${i.price}</div></div>${btnHtml}</div>`;
   });
 }
-  function chgQty(id, delta) {
+    function chgQty(id, delta) {
   const item = items.find(x => x.id === id); if(!item) return;
   if(!cart[id]) cart[id] = { name: item.name, price: Number(item.price), kitchen: item.hotelName, qty: 0 };
   cart[id].qty += delta;
@@ -305,8 +247,8 @@ async function track() {
   keys.forEach(k => {
     const o = d[k]; let mapHtml = '';
     if(o.deliveryBoy && o.status !== 'Delivered' && locs && locs[o.deliveryBoy] && locs[o.deliveryBoy].lat) {
-      const rLoc = locs[o.deliveryBoy], url = "https://maps." + "https://google.com" + rLoc.lat + "," + rLoc.lng;
-      mapHtml = `<a href="${url}" target="_blank" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें</a>`;
+      const rLoc = locs[o.deliveryBoy], url = `geo:${rLoc.lat},${rLoc.lng}?q=${rLoc.lat},${rLoc.lng}`;
+      mapHtml = `<a href="${url}" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें</a>`;
     }
     const cancelBtn = o.status === 'Pending' ? `<button onclick="cancelOrd('${k}')" style="width:100%;margin-top:8px;padding:8px;background:#ff4757;color:#fff;border:none;border-radius:6px;font-weight:bold">❌ ऑर्डर कैंसिल करें</button>` : '';
     const encItems = encodeURIComponent(JSON.stringify(o.items || []));
@@ -321,3 +263,4 @@ init();
 </script>
 </body>
 </html>
+
