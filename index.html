@@ -35,12 +35,23 @@
   </style>
 </head>
 <body>
+  <div id="authScreen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(135deg,#e23744,#ff4757);z-index:999;display:flex;justify-content:center;align-items:center;padding:18px">
+  <div style="background:#fff;padding:24px;border-radius:18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.2)">
+    <div style="font-size:42px;margin-bottom:6px">🍔</div>
+    <h2 style="margin:0;color:#2f3542">SwadKart में स्वागत है!</h2>
+    <p style="margin:4px 0 14px;font-size:13px;color:#747d8c">टीकमगढ़ का अपना सुपर-फास्ट फूड ऐप</p>
+    <input id="regName" placeholder="आपका पूरा नाम" style="width:100%;padding:11px;margin:6px 0;border:1px solid #dfe4ea;border-radius:10px">
+    <input id="regPhone" type="tel" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)" style="width:100%;padding:11px;margin:6px 0;border:1px solid #dfe4ea;border-radius:10px">
+    <input id="regAddr" placeholder="पूरा पता (मोहल्ला, लैंडमार्क)" style="width:100%;padding:11px;margin:6px 0;border:1px solid #dfe4ea;border-radius:10px">
+    <button onclick="loginUser()" style="width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;background:#2ed573;color:#fff;font-weight:bold;font-size:15px">आगे बढ़ें / Login ➔</button>
+  </div>
+  </div>
   <div id="closedBanner" style="display:none;background:#ff4757;color:#fff;padding:10px;text-align:center;font-weight:bold">🔴 अभी SwadKart की डिलीवरी बंद है!</div>
 <div id="noticeBar" style="display:none;background:#ffeaa7;color:#2d3436;padding:6px;text-align:center;font-size:12px;font-weight:bold"></div>
   <header>
   <div style="display:flex;justify-content:space-between;align-items:center">
     <div><h1 style="margin:0;font-size:21px">🍔 SwadKart</h1><small>📍 टीकमगढ़ • 25-30 मिनट डिलीवरी</small></div>
-    <span style="background:rgba(255,255,255,.2);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold">⭐ 4.8 रेटिंग</span>
+    <button onclick="logoutUser()" id="userBadge" style="background:rgba(255,255,255,.22);color:#fff;border:none;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:bold">👤 लॉगआउट</button>
   </div>
 </header>
 <div class="nav-tabs">
@@ -129,6 +140,10 @@ async function init() {
     if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
     if(localStorage.getItem('uPho')) { document.getElementById('uPho').value = localStorage.getItem('uPho'); document.getElementById('tPho').value = localStorage.getItem('uPho'); }
     if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
+    if(localStorage.getItem('uNam') && localStorage.getItem('uPho')) {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('userBadge').innerText = '👤 ' + localStorage.getItem('uNam').split(' ')[0] + ' (Exit)';
+    }
     renderHotels(); render();
   } catch(e) { document.getElementById('liveMenu').innerHTML = 'लोड करने में समस्या आई, रिफ्रेश करें।'; }
 }
@@ -147,6 +162,20 @@ function renderHotels() {
     const open = h.isOpen !== false, safeName = (h.name || '').replace(/'/g, "");
     row.innerHTML += `<div class="h-card ${selectedHotel===h.name?'active':''} ${open?'':'closed'}" onclick="selHotel('${safeName}')"><div style="font-size:24px">🏨</div><b style="font-size:12px">${h.name}</b><br><small style="color:${open?'#2ed573':'#ff4757'}">${open?'● ओपन':'🔴 बंद है'}</small></div>`;
   });
+}
+  async function loginUser() {
+  const n = document.getElementById('regName').value.trim();
+  const p = document.getElementById('regPhone').value.trim();
+  const a = document.getElementById('regAddr').value.trim();
+  if(!n || p.length < 10 || !a) return alert('कृपया अपना सही नाम, 10 अंकों का मोबाइल नंबर और पता भरें!');
+  localStorage.setItem('uNam', n); localStorage.setItem('uPho', p); localStorage.setItem('uAdd', a);
+  document.getElementById('uNam').value = n; document.getElementById('uPho').value = p; document.getElementById('tPho').value = p; document.getElementById('uAdd').value = a;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('userBadge').innerText = '👤 ' + n.split(' ')[0] + ' (Exit)';
+  await api('customers/' + p, 'PUT', { name: n, phone: p, address: a, time: new Date().toLocaleString('hi-IN') });
+}
+function logoutUser() {
+  if(confirm('क्या आप लॉगआउट करना चाहते हैं?')) { localStorage.removeItem('uNam'); localStorage.removeItem('uPho'); location.reload(); }
 }
 
 function selHotel(hName) {
