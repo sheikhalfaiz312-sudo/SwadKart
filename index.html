@@ -119,21 +119,18 @@ async function api(p, m='GET', b=null) {
 
 async function init() {
   try {
-    const [d, h, c] = await Promise.all([api('menu'), api('hotels'), api('coupons')]);
+    const [d, h, c, s] = await Promise.all([api('menu'), api('hotels'), api('coupons'), api('appSettings')]);
     items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
     hotelsList = h ? Object.values(h) : [];
     coupons = c || {};
+    window.appSettings = s || { isOpen: true, minOrder: 99, notice: "" };
+    if(window.appSettings.isOpen === false) document.getElementById('closedBanner').style.display = 'block';
+    if(window.appSettings.notice) { const nb = document.getElementById('noticeBar'); nb.innerText = window.appSettings.notice; nb.style.display = 'block'; }
     if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
     if(localStorage.getItem('uPho')) { document.getElementById('uPho').value = localStorage.getItem('uPho'); document.getElementById('tPho').value = localStorage.getItem('uPho'); }
     if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
-    const s = await api('appSettings');
-window.appSettings = s || { isOpen: true, minOrder: 99, notice: "" };
-if(window.appSettings.isOpen === false) document.getElementById('closedBanner').style.display = 'block';
-if(window.appSettings.notice) { const nb = document.getElementById('noticeBar'); nb.innerText = window.appSettings.notice; nb.style.display = 'block'; }
     renderHotels(); render();
-  } catch(e) {
-    document.getElementById('liveMenu').innerHTML = 'डेटा लोड नहीं हो पाया, पेज रिफ्रेश करें।';
-  }
+  } catch(e) { document.getElementById('liveMenu').innerHTML = 'लोड करने में समस्या आई, रिफ्रेश करें।'; }
 }
 
 function isHotelOpen(hName) {
@@ -189,6 +186,7 @@ function render() {
   });
 }
     function chgQty(id, delta) {
+  if(window.appSettings && window.appSettings.isOpen === false) return alert('🔴 अभी SwadKart बंद है!');
   const item = items.find(x => x.id === id); if(!item) return;
   if(!cart[id]) cart[id] = { name: item.name, price: Number(item.price), kitchen: item.hotelName, qty: 0 };
   cart[id].qty += delta;
@@ -206,11 +204,12 @@ function updateBar() {
 }
 
 function applyPromo() {
-  const code = document.getElementById('promoIn').value.trim().toUpperCase(), sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0), cpn = coupons[code];
+  const code = document.getElementById('promoIn').value.trim().toUpperCase(), sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0);
+  if(code === 'REFER25' && localStorage.getItem('referUnlocked') === 'yes') { discount = 25; appliedCode = 'REFER25'; alert('🎉 ₹25 छूट मिली!'); calcBill(); return; }
+  const cpn = coupons[code];
   if(!cpn) { discount = 0; appliedCode = ""; alert('❌ अमान्य कूपन कोड!'); }
-    if(code === 'REFER25' && localStorage.getItem('referUnlocked') === 'yes') { discount = 25; appliedCode = 'REFER25'; alert('🎉 ₹25 छूट मिली!'); calcBill(); return; }
-  else if(sub < Number(cpn.minOrder || 0)) { discount = 0; appliedCode = ""; alert(`⚠️ यह कूपन ₹${cpn.minOrder}+ के ऑर्डर पर लागू होगा!`); }
-  else { discount = Number(cpn.discount); appliedCode = code; alert(`🎉 कूपन ${code} लागू! ₹${discount} की छूट मिली।`); }
+  else if(sub < Number(cpn.minOrder || 0)) { discount = 0; appliedCode = ""; alert(`⚠️ यह कूपन ₹${cpn.minOrder}+ ऑर्डर पर लागू होगा!`); }
+  else { discount = Number(cpn.discount); appliedCode = code; alert(`🎉 कूपन ${code} लागू! ₹${discount} छूट मिली।`); }
   calcBill();
 }
 
@@ -220,38 +219,38 @@ function calcBill() {
   const itemsHtml = vals.map(i=>`<div class="bill-row"><span>${i.name} x ${i.qty}</span><span>₹${i.price*i.qty}</span></div>`).join('');
   document.getElementById('billBox').innerHTML = `${itemsHtml}<hr style="border:0;border-top:1px dashed #ccc"><div class="bill-row"><span>डिलीवरी चार्ज ${sub>=199?'(फ्री!)':''}</span><span>₹${delFee}</span></div>${discount>0?`<div class="bill-row" style="color:#2ed573"><span>कूपन छूट (${appliedCode})</span><span>-₹${discount}</span></div>`:''}<div class="bill-row" style="font-weight:bold;font-size:15px;margin-top:6px"><span>कुल भुगतान</span><span>₹${finalPay}</span></div>`;
   const upiStr = encodeURIComponent(`upi://pay?pa=${UPI_ID}&pn=SwadKart&am=${finalPay}&cu=INR`);
-document.getElementById('upiQrImg').src = "https://api.qrserver." + "com/v1/create-qr-code/?size=160x160&data=" + upiStr;
+  document.getElementById('upiQrImg').src = "https://api.qrserver." + "com/v1/create-qr-code/?size=160x160&data=" + upiStr;
 }
 
 function toggleUpi() { document.getElementById('upiBox').style.display = document.getElementById('payMode').value === 'UPI' ? 'block' : 'none'; calcBill(); }
+
 function openM() {
   if(window.appSettings && window.appSettings.isOpen === false) return alert('🔴 अभी SwadKart बंद है!');
   const sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0), minReq = Number((window.appSettings && window.appSettings.minOrder) || 99);
   if(sub < minReq) return alert('⚠️ कम से कम ₹' + minReq + ' का ऑर्डर करना ज़रूरी है!');
   discount = 0; appliedCode = ""; calcBill(); document.getElementById('cMod').style.display = 'flex';
 }
-    
 function closeM() { document.getElementById('cMod').style.display = 'none'; }
 
 function order() {
   const customerName = document.getElementById('uNam').value.trim(), customerPhone = document.getElementById('uPho').value.trim(), address = document.getElementById('uAdd').value.trim(), paymentMode = document.getElementById('payMode').value;
   if(!customerName || !customerPhone || !address) return alert('कृपया नाम, मोबाइल और पता भरें!');
   const utrNo = document.getElementById('upiUtrIn') ? document.getElementById('upiUtrIn').value.trim() : "";
-if(paymentMode === 'UPI' && utrNo.length < 10) return alert('⚠️ ऑनलाइन पेमेंट के बाद कृपया 12 अंकों का सही UTR / Ref No. डालें!');
+  if(paymentMode === 'UPI' && utrNo.length < 10) return alert('⚠️ ऑनलाइन पेमेंट के बाद कृपया 12 अंकों का सही UTR / Ref No. डालें!');
   localStorage.setItem('uNam', customerName); localStorage.setItem('uPho', customerPhone); localStorage.setItem('uAdd', address); document.getElementById('tPho').value = customerPhone;
   const btn = document.getElementById('oBtn'); btn.innerText = 'ऑर्डर लग रहा है...';
   const orderItems = Object.values(cart).map(i => ({ name: `${i.name} (x${i.qty})`, price: i.price*i.qty, kitchen: i.kitchen }));
   const saveOrd = async (lat=null, lng=null) => {
-    await api('orders', 'POST', { customerName, customerPhone, address, custLat:lat, custLng:lng, items: orderItems, totalAmount: finalPay, paymentMode, utrNo, coupon: appliedCode, status: paymentMode === 'UPI' ? 'Payment Checking' : 'Pending',
+    await api('orders', 'POST', { customerName, customerPhone, address, custLat:lat, custLng:lng, items: orderItems, totalAmount: finalPay, paymentMode, utrNo, coupon: appliedCode, status: paymentMode === 'UPI' ? 'Payment Checking' : 'Pending', time: new Date().toLocaleString('hi-IN') });
     alert('🎉 बधाई हो! आपका ऑर्डर लग गया है।'); cart = {}; discount = 0; appliedCode = ""; updateBar(); render(); btn.innerText = 'ऑर्डर कन्फर्म करें'; closeM();
   };
   let ordSent = false;
-const doneOrd = (lat=null, lng=null) => { if(!ordSent) { ordSent = true; saveOrd(lat, lng); } };
-setTimeout(() => doneOrd(), 2500);
-if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p => doneOrd(p.coords.latitude, p.coords.longitude), () => doneOrd(), {timeout:2000}); else doneOrd();
+  const doneOrd = (lat=null, lng=null) => { if(!ordSent) { ordSent = true; saveOrd(lat, lng); } };
+  setTimeout(() => doneOrd(), 2500);
+  if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p => doneOrd(p.coords.latitude, p.coords.longitude), () => doneOrd(), {timeout:2000}); else doneOrd();
 }
 
-async function cancelOrd(id) { if(confirm('क्या आप यह ऑर्डर कैंसिल करना चाहते हैं?')) { await api('orders/' + id, 'PATCH', { status: 'Cancelled' }); track(); } }
+async function cancelOrd(id) { if(confirm('ऑर्डर कैंसिल करें?')) { await api('orders/' + id, 'PATCH', { status: 'Cancelled' }); track(); } }
 async function rateOrd(id, stars) { await api('orders/' + id, 'PATCH', { rating: stars }); alert('⭐ ' + stars + ' स्टार रेटिंग के लिए धन्यवाद!'); track(); }
 function reorderItems(itemsJson) {
   const arr = JSON.parse(decodeURIComponent(itemsJson)); cart = {};
@@ -260,9 +259,7 @@ function reorderItems(itemsJson) {
 }
 
 async function track() {
-  const p = document.getElementById('tPho').value.trim();
-  const [d, locs] = await Promise.all([api('orders'), api('riderLocations')]);
-  const box = document.getElementById('tList'); box.innerHTML = '';
+  const p = document.getElementById('tPho').value.trim(), [d, locs] = await Promise.all([api('orders'), api('riderLocations')]), box = document.getElementById('tList'); box.innerHTML = '';
   if(!d) { box.innerHTML = 'कोई ऑर्डर नहीं मिला।'; return; }
   const keys = Object.keys(d).filter(k => d[k].customerPhone === p).reverse();
   if(!keys.length) { box.innerHTML = 'कोई ऑर्डर नहीं मिला।'; return; }
@@ -272,11 +269,11 @@ async function track() {
       const rLoc = locs[o.deliveryBoy], url = `geo:${rLoc.lat},${rLoc.lng}?q=${rLoc.lat},${rLoc.lng}`;
       mapHtml = `<a href="${url}" class="map-link">📍 राइडर (${o.deliveryBoy}) की लाइव लोकेशन देखें</a>`;
     }
-    const cancelBtn = o.status === 'Pending' ? `<button onclick="cancelOrd('${k}')" style="width:100%;margin-top:8px;padding:8px;background:#ff4757;color:#fff;border:none;border-radius:6px;font-weight:bold">❌ ऑर्डर कैंसिल करें</button>` : '';
+    const cancelBtn = (o.status === 'Pending' || o.status === 'Payment Checking') ? `<button onclick="cancelOrd('${k}')" style="width:100%;margin-top:8px;padding:8px;background:#ff4757;color:#fff;border:none;border-radius:6px;font-weight:bold">❌ ऑर्डर कैंसिल करें</button>` : '';
     const encItems = encodeURIComponent(JSON.stringify(o.items || []));
-    const reorderBtn = (o.status === 'Delivered' || o.status === 'Cancelled') ? `<button onclick="reorderItems('${encItems}')" style="width:100%;margin-top:8px;padding:8px;background:#2ed573;color:#fff;border:none;border-radius:6px;font-weight:bold">🔄 दोबारा ऑर्डर करें (Reorder)</button>` : '';
+    const reorderBtn = (o.status === 'Delivered' || o.status === 'Cancelled') ? `<button onclick="reorderItems('${encItems}')" style="width:100%;margin-top:8px;padding:8px;background:#2ed573;color:#fff;border:none;border-radius:6px;font-weight:bold">🔄 दोबारा ऑर्डर करें</button>` : '';
     let rateHtml = '';
-    if(o.status === 'Delivered' && !o.rating) rateHtml = `<div style="margin-top:8px;text-align:center;background:#fff9db;padding:6px;border-radius:6px"><small>खाने को रेटिंग दें:</small><br>${[1,2,3,4,5].map(s=>`<button onclick="rateOrd('${k}',${s})" style="border:none;background:none;font-size:18px;cursor:pointer">⭐</button>`).join('')}</div>`;
+    if(o.status === 'Delivered' && !o.rating) rateHtml = `<div style="margin-top:8px;text-align:center;background:#fff9db;padding:6px;border-radius:6px"><small>रेटिंग दें:</small><br>${[1,2,3,4,5].map(s=>`<button onclick="rateOrd('${k}',${s})" style="border:none;background:none;font-size:18px">⭐</button>`).join('')}</div>`;
     else if(o.rating) rateHtml = `<div style="margin-top:6px;font-size:12px;color:#ffa502;font-weight:bold">आपकी रेटिंग: ⭐ ${o.rating}/5</div>`;
     box.innerHTML += `<div style="background:#fff;padding:14px;border-radius:12px;margin-bottom:10px;border-left:5px solid #2ed573"><div style="display:flex;justify-content:space-between"><b>₹${o.totalAmount} (${o.paymentMode||'COD'})</b><span style="background:#ffeaa7;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:bold">${o.status}</span></div><p style="margin:6px 0">${(o.items||[]).map(i=>i.name).join(', ')}</p>${mapHtml}${cancelBtn}${rateHtml}${reorderBtn}</div>`;
   });
@@ -285,4 +282,4 @@ init();
 </script>
 </body>
 </html>
-
+    
