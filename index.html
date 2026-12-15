@@ -129,6 +129,24 @@ const DB = "https://" + dbId + ".firebaseio.com";
 const DEFAULT_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23ffeaa7'/><text x='50' y='62' font-size='50' text-anchor='middle'>🍲</text></svg>";
 let items = [], hotelsList = [], coupons = {}, cat = 'ALL', selectedHotel = 'ALL', cart = {}, discount = 0, appliedCode = "", finalPay = 0;
 
+function loginUser() {
+  const n = document.getElementById('regName').value.trim();
+  const p = document.getElementById('regPhone').value.trim();
+  const a = document.getElementById('regAddr').value.trim();
+  if(!n || p.length < 10 || !a) return alert('कृपया अपना सही नाम, 10 अंकों का मोबाइल नंबर और पता भरें!');
+  localStorage.setItem('uNam', n); localStorage.setItem('uPho', p); localStorage.setItem('uAdd', a);
+  document.getElementById('authScreen').style.display = 'none';
+  if(document.getElementById('uNam')) document.getElementById('uNam').value = n;
+  if(document.getElementById('uPho')) document.getElementById('uPho').value = p;
+  if(document.getElementById('uAdd')) document.getElementById('uAdd').value = a;
+  if(document.getElementById('userBadge')) document.getElementById('userBadge').innerText = '👤 ' + n.split(' ')[0] + ' (Exit)';
+  api('customers/' + p, 'PUT', { name: n, phone: p, address: a, time: new Date().toLocaleString('hi-IN') });
+}
+
+function logoutUser() {
+  if(confirm('क्या आप लॉगआउट करना चाहते हैं?')) { localStorage.removeItem('uNam'); localStorage.removeItem('uPho'); location.reload(); }
+}
+
 async function api(p, m='GET', b=null) {
   const o = { method: m, headers: {'Content-Type':'application/json'} };
   if(b) o.body = JSON.stringify(b);
@@ -137,6 +155,13 @@ async function api(p, m='GET', b=null) {
 }
 
 async function init() {
+  if(localStorage.getItem('uNam') && localStorage.getItem('uPho')) {
+    document.getElementById('authScreen').style.display = 'none';
+    if(document.getElementById('userBadge')) document.getElementById('userBadge').innerText = '👤 ' + localStorage.getItem('uNam').split(' ')[0] + ' (Exit)';
+  }
+  if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
+  if(localStorage.getItem('uPho')) document.getElementById('uPho').value = localStorage.getItem('uPho');
+  if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
   try {
     const [d, h, c, s] = await Promise.all([api('menu'), api('hotels'), api('coupons'), api('appSettings')]);
     items = d ? Object.keys(d).map(k => ({id:k, ...d[k]})) : [];
@@ -147,30 +172,10 @@ async function init() {
     if(window.appSettings.notice) { const nb = document.getElementById('noticeBar'); nb.innerText = window.appSettings.notice; nb.style.display = 'block'; }
     const appLink = "https://sheikhalfaiz312-sudo." + "github.io/SwadKart/";
     document.getElementById('referBtn').href = "whatsapp://send?text=" + encodeURIComponent("🍔 अब टीकमगढ़ में घर बैठे मंगाएं गरमा-गरम खाना SwadKart से! कोड SWAD30 लगाएं और ₹30 छूट पाएं: " + appLink);
-    if(localStorage.getItem('uNam')) document.getElementById('uNam').value = localStorage.getItem('uNam');
-    if(localStorage.getItem('uPho')) document.getElementById('uPho').value = localStorage.getItem('uPho');
-    if(localStorage.getItem('uAdd')) document.getElementById('uAdd').value = localStorage.getItem('uAdd');
-    if(localStorage.getItem('uNam') && localStorage.getItem('uPho')) {
-      document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('userBadge').innerText = '👤 ' + localStorage.getItem('uNam').split(' ')[0] + ' (Exit)';
-    }
     renderHotels(); render();
-  } catch(e) { document.getElementById('liveMenu').innerHTML = 'लोड करने में समस्या आई, रिफ्रेश करें।'; }
+  } catch(e) { document.getElementById('liveMenu').innerHTML = 'नेटवर्क धीमा है, पेज रिफ्रेश करें।'; }
 }
 
-function loginUser() {
-  const n = document.getElementById('regName').value.trim(), p = document.getElementById('regPhone').value.trim(), a = document.getElementById('regAddr').value.trim();
-  if(!n || p.length < 10 || !a) return alert('कृपया अपना सही नाम, 10 अंकों का मोबाइल नंबर और पता भरें!');
-  localStorage.setItem('uNam', n); localStorage.setItem('uPho', p); localStorage.setItem('uAdd', a);
-  document.getElementById('authScreen').style.display = 'none';
-  if(document.getElementById('uNam')) document.getElementById('uNam').value = n;
-  if(document.getElementById('uPho')) document.getElementById('uPho').value = p;
-  if(document.getElementById('uAdd')) document.getElementById('uAdd').value = a;
-  if(document.getElementById('userBadge')) document.getElementById('userBadge').innerText = '👤 ' + n.split(' ')[0] + ' (Exit)';
-  api('customers/' + p, 'PUT', { name: n, phone: p, address: a, time: new Date().toLocaleString('hi-IN') });
-}
-  
-function logoutUser() { if(confirm('क्या आप लॉगआउट करना चाहते हैं?')) { localStorage.removeItem('uNam'); localStorage.removeItem('uPho'); location.reload(); } }
 function unlockRefer() { localStorage.setItem('referUnlocked', 'yes'); setTimeout(() => alert('🎉 बधाई हो! आपका स्पेशल कूपन कोड REFER25 (₹25 छूट, Min ₹120) अनलॉक हो गया है!'), 1000); }
 function isHotelOpen(hName) { if(hName === 'SwadKart Personal Kitchen') return true; const h = hotelsList.find(x => x.name === hName); return h ? (h.isOpen !== false) : true; }
 
@@ -193,6 +198,7 @@ function sw(v) {
   if(v === 'trackView') track();
 }
 function setC(c, el) { cat = c; document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); render(); }
+
 function render() {
   const q = document.getElementById('qIn').value.toLowerCase(), box = document.getElementById('liveMenu'); box.innerHTML = '';
   const list = items.filter(i => {
@@ -220,12 +226,11 @@ function render() {
       const qty = cart[i.id] ? cart[i.id].qty : 0;
       btnHtml = qty === 0 ? `<button class="add-btn" onclick="chgQty('${i.id}',1,'${i.id}','',${i.price})">ADD +</button>` : `<div class="qty-box"><button class="qty-btn" onclick="chgQty('${i.id}',-1)">-</button><b>${qty}</b><button class="qty-btn" onclick="chgQty('${i.id}',1)">+</button></div>`;
     }
-    const priceShow = Number(i.halfPrice) > 0 ? `Half ₹${i.halfPrice} | Full ₹${i.price}` : `₹${i.price}`;
+    const priceShow = Number(i.halfPrice) > 0 ? ("Half ₹" + i.halfPrice + " | Full ₹" + i.price) : ("₹" + i.price);
     box.innerHTML += `<div class="card"><img src="${img}" class="food-img"><div style="flex:1"><span class="badge ${p?'':'badge-h'}">${vDot} ${i.hotelName}</span><h3 style="margin:4px 0 2px;font-size:15px">${i.name}</h3><small style="color:#747d8c">${i.desc||'ताज़ा व स्वादिष्ट'} • ⭐ 4.7</small><div style="font-weight:bold;color:#2f3542;margin-top:4px;font-size:14px">${priceShow}</div></div>${btnHtml}</div>`;
   });
 }
-
-function chgQty(key, delta, baseId, sizeLbl, customPri) {
+  function chgQty(key, delta, baseId, sizeLbl, customPri) {
   if(window.appSettings && window.appSettings.isOpen === false) return alert('🔴 अभी SwadKart बंद है!');
   if(!cart[key]) {
     const item = items.find(x => x.id === (baseId || key)); if(!item) return;
@@ -234,13 +239,13 @@ function chgQty(key, delta, baseId, sizeLbl, customPri) {
   }
   cart[key].qty += delta; if(cart[key].qty <= 0) delete cart[key]; updateBar(); render();
 }
-  
-}
+
 function updateBar() {
   const vals = Object.values(cart), totQty = vals.reduce((s,i)=>s+i.qty, 0), subTot = vals.reduce((s,i)=>s+(i.price*i.qty), 0), bar = document.getElementById('cBar');
   if(totQty === 0) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex'; document.getElementById('cCnt').innerText = totQty + ' आइटम चुने गए'; document.getElementById('cTot').innerText = '₹' + subTot + ' + डिलीवरी';
 }
+
 function applyPromo() {
   const code = document.getElementById('promoIn').value.trim().toUpperCase(), sub = Object.values(cart).reduce((s,i)=>s+(i.price*i.qty), 0);
   if(code === 'REFER25' && localStorage.getItem('referUnlocked') === 'yes') {
@@ -253,6 +258,7 @@ function applyPromo() {
   else { discount = Number(cpn.discount); appliedCode = code; alert(`🎉 कूपन ${code} लागू! ₹${discount} छूट मिली।`); }
   calcBill();
 }
+
 function calcBill() {
   const vals = Object.values(cart), sub = vals.reduce((s,i)=>s+(i.price*i.qty), 0), delFee = sub >= 199 ? 0 : 20;
   finalPay = Math.max(0, sub + delFee - discount);
@@ -261,6 +267,7 @@ function calcBill() {
   const upiStr = encodeURIComponent(`upi://pay?pa=${UPI_ID}&pn=SwadKart&am=${finalPay}&cu=INR`);
   document.getElementById('upiQrImg').src = "https://api.qrserver." + "com/v1/create-qr-code/?size=160x160&data=" + upiStr;
 }
+
 function toggleUpi() { document.getElementById('upiBox').style.display = document.getElementById('payMode').value === 'UPI' ? 'block' : 'none'; calcBill(); }
 function openM() {
   if(window.appSettings && window.appSettings.isOpen === false) return alert('🔴 अभी SwadKart बंद है!');
@@ -269,6 +276,7 @@ function openM() {
   discount = 0; appliedCode = ""; calcBill(); document.getElementById('cMod').style.display = 'flex';
 }
 function closeM() { document.getElementById('cMod').style.display = 'none'; }
+
 function order() {
   const customerName = document.getElementById('uNam').value.trim(), customerPhone = document.getElementById('uPho').value.trim(), address = document.getElementById('uAdd').value.trim(), paymentMode = document.getElementById('payMode').value;
   if(!customerName || !customerPhone || !address) return alert('कृपया नाम, मोबाइल और पता भरें!');
@@ -279,7 +287,7 @@ function order() {
   const btn = document.getElementById('oBtn'); btn.innerText = 'ऑर्डर लग रहा है...';
   const orderItems = Object.values(cart).map(i => ({ name: `${i.name} (x${i.qty})`, price: i.price*i.qty, kitchen: i.kitchen }));
   const saveOrd = async (lat=null, lng=null) => {
-    await api('orders', 'POST', { customerName, customerPhone, address, custLat:lat, custLng:lng, items: orderItems, totalAmount: finalPay, paymentMode, utrNo, coupon: appliedCode, status: paymentMode === 'UPI' ? 'Payment Checking' : 'Pending', time: new Date().toLocaleString('hi-IN') });
+    await api('orders', 'POST', { customerName, customerPhone, address, inst, custLat:lat, custLng:lng, items: orderItems, totalAmount: finalPay, paymentMode, utrNo, coupon: appliedCode, status: paymentMode === 'UPI' ? 'Payment Checking' : 'Pending', time: new Date().toLocaleString('hi-IN') });
     alert('🎉 बधाई हो! आपका ऑर्डर लग गया है।'); cart = {}; discount = 0; appliedCode = ""; updateBar(); render(); btn.innerText = 'ऑर्डर कन्फर्म करें'; closeM(); sw('trackView');
   };
   let ordSent = false;
@@ -287,6 +295,7 @@ function order() {
   setTimeout(() => doneOrd(), 2500);
   if(navigator.geolocation) navigator.geolocation.getCurrentPosition(p => doneOrd(p.coords.latitude, p.coords.longitude), () => doneOrd(), {timeout:2000}); else doneOrd();
 }
+
 async function cancelOrd(id) { if(confirm('ऑर्डर कैंसिल करें?')) { await api('orders/' + id, 'PATCH', { status: 'Cancelled' }); track(); } }
 async function rateOrd(id, stars) { await api('orders/' + id, 'PATCH', { rating: stars }); alert('⭐ ' + stars + ' स्टार रेटिंग के लिए धन्यवाद!'); track(); }
 function reorderItems(itemsJson) {
@@ -294,6 +303,7 @@ function reorderItems(itemsJson) {
   arr.forEach((it, idx) => { const cleanName = it.name.replace(/\s*\(x\d+\)/, ''); cart['re_' + idx] = { name: cleanName, price: Number(it.price), kitchen: it.kitchen, qty: 1 }; });
   updateBar(); openM();
 }
+
 async function track() {
   const p = (localStorage.getItem('uPho') || '').trim(), [d, locs] = await Promise.all([api('orders'), api('riderLocations')]), box = document.getElementById('tList'); box.innerHTML = '';
   if(!d) { box.innerHTML = 'कोई ऑर्डर नहीं मिला।'; return; }
