@@ -158,15 +158,18 @@ async function init() {
   } catch(e) { document.getElementById('liveMenu').innerHTML = 'लोड करने में समस्या आई, रिफ्रेश करें।'; }
 }
 
-async function loginUser() {
+function loginUser() {
   const n = document.getElementById('regName').value.trim(), p = document.getElementById('regPhone').value.trim(), a = document.getElementById('regAddr').value.trim();
   if(!n || p.length < 10 || !a) return alert('कृपया अपना सही नाम, 10 अंकों का मोबाइल नंबर और पता भरें!');
   localStorage.setItem('uNam', n); localStorage.setItem('uPho', p); localStorage.setItem('uAdd', a);
-  document.getElementById('uNam').value = n; document.getElementById('uPho').value = p; document.getElementById('uAdd').value = a;
   document.getElementById('authScreen').style.display = 'none';
-  document.getElementById('userBadge').innerText = '👤 ' + n.split(' ')[0] + ' (Exit)';
-  await api('customers/' + p, 'PUT', { name: n, phone: p, address: a, time: new Date().toLocaleString('hi-IN') });
+  if(document.getElementById('uNam')) document.getElementById('uNam').value = n;
+  if(document.getElementById('uPho')) document.getElementById('uPho').value = p;
+  if(document.getElementById('uAdd')) document.getElementById('uAdd').value = a;
+  if(document.getElementById('userBadge')) document.getElementById('userBadge').innerText = '👤 ' + n.split(' ')[0] + ' (Exit)';
+  api('customers/' + p, 'PUT', { name: n, phone: p, address: a, time: new Date().toLocaleString('hi-IN') });
 }
+  
 function logoutUser() { if(confirm('क्या आप लॉगआउट करना चाहते हैं?')) { localStorage.removeItem('uNam'); localStorage.removeItem('uPho'); location.reload(); } }
 function unlockRefer() { localStorage.setItem('referUnlocked', 'yes'); setTimeout(() => alert('🎉 बधाई हो! आपका स्पेशल कूपन कोड REFER25 (₹25 छूट, Min ₹120) अनलॉक हो गया है!'), 1000); }
 function isHotelOpen(hName) { if(hName === 'SwadKart Personal Kitchen') return true; const h = hotelsList.find(x => x.name === hName); return h ? (h.isOpen !== false) : true; }
