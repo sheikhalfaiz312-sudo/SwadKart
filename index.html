@@ -144,7 +144,7 @@ function loginUser() {
 }
 
 function logoutUser() {
-  if(confirm('क्या आप लॉगआउट करना चाहते हैं?')) { localStorage.removeItem('uNam'); localStorage.removeItem('uPho'); location.reload(); }
+  localStorage.removeItem('uNam'); localStorage.removeItem('uPho'); location.reload();
 }
 
 async function api(p, m='GET', b=null) {
@@ -326,5 +326,16 @@ async function track() {
 }
 init();
 </script>
+  <div id="outMod" class="modal" style="z-index:999">
+  <div class="modal-box" style="text-align:center;max-width:320px">
+    <div style="font-size:36px">👋</div>
+    <h3 style="margin:8px 0">लॉगआउट करें?</h3>
+    <p style="font-size:13px;color:#747d8c">क्या आप अपने अकाउंट से बाहर निकलना चाहते हैं?</p>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button onclick="document.getElementById('outMod').style.display='none'" style="flex:1;padding:10px;border:none;border-radius:8px;background:#dfe4ea;font-weight:bold">रद्द करें</button>
+      <button onclick="localStorage.removeItem('uNam');localStorage.removeItem('uPho');location.reload()" style="flex:1;padding:10px;border:none;border-radius:8px;background:#e23744;color:#fff;font-weight:bold">हाँ, लॉगआउट</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
